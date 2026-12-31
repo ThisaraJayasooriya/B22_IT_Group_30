@@ -5,7 +5,9 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.SelectOption;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -115,9 +117,43 @@ public class PlantCatalogPage {
         return plantCards.locator(".plant-price").allInnerTexts();
     }
 
-    public boolean isEmptyStateVisible() {
+    public List<String> getDisplayedCategories() {
         waitForGridReady();
-        return plantGrid.getByTestId("catalog-empty").isVisible();
+        return plantCards.locator(".plant-category").allInnerTexts();
+    }
+
+    public Map<String, List<String>> getCategoryDropdownHierarchy() {
+        Map<String, List<String>> hierarchy = new LinkedHashMap<>();
+        Locator groups = categoryFilter.locator("optgroup");
+        int groupCount = groups.count();
+        for (int i = 0; i < groupCount; i++) {
+            Locator group = groups.nth(i);
+            String mainName = group.getAttribute("label");
+            String allLabel = "All " + mainName;
+            List<String> subCategories = group.locator("option").allTextContents().stream()
+                    .map(String::trim)
+                    .filter(text -> !text.equals(allLabel))
+                    .toList();
+            hierarchy.put(mainName, subCategories);
+        }
+        return hierarchy;
+    }
+
+    public boolean hasAllOptionForMainCategory(String mainName) {
+        Locator group = categoryFilter.locator("optgroup[label='" + mainName + "']");
+        if (group.count() == 0) {
+            return false;
+        }
+        List<String> options = group.locator("option").allTextContents().stream()
+                .map(String::trim)
+                .toList();
+        return !options.isEmpty() && options.get(0).equals("All " + mainName);
+    }
+
+    public boolean isEmptyStateVisible() {
+        Locator emptyBox = plantGrid.getByTestId("catalog-empty");
+        emptyBox.waitFor();
+        return emptyBox.isVisible();
     }
 
     public String getEmptyStateMessage() {
@@ -215,6 +251,7 @@ public class PlantCatalogPage {
                         && response.request().method().equals("GET"),
                 trigger
         );
+        page.evaluate("() => new Promise(resolve => setTimeout(resolve, 0))");
         waitForGridReady();
     }
 
