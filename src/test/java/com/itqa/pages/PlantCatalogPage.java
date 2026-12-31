@@ -41,6 +41,10 @@ public class PlantCatalogPage {
 
     public void openCatalog() {
         page.navigate(Config.baseUrl() + "/client/plants");
+        waitForLoaded();
+    }
+
+    public void waitForLoaded() {
         searchInput.waitFor();
         waitForGridReady();
     }
@@ -170,6 +174,10 @@ public class PlantCatalogPage {
 
     public String getSelectedCategoryValue() {
         return categoryFilter.inputValue();
+    }
+
+    public String getSelectedCategoryLabel() {
+        return (String) categoryFilter.evaluate("el => el.options[el.selectedIndex]?.text ?? ''");
     }
 
     public String getPlantCategory(String name) {
