@@ -1,9 +1,14 @@
 package com.itqa.steps.ui.catalog;
 
+import com.itqa.api.PlantCatalogApi;
+import com.itqa.api.PlantDetailsApi;
 import com.itqa.pages.PlantCatalogPage;
+import com.itqa.pages.PlantDetailsPage;
 import com.itqa.utils.BrowserManager;
+import com.itqa.utils.PlantTestData;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.*;
+import io.restassured.response.Response;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -21,6 +26,11 @@ public class CatalogUiSteps {
 
     public CatalogUiSteps(BrowserManager session) {
         this.session = session;
+    }
+
+    @Given("the plant {string} has zero stock")
+    public void ensurePlantHasZeroStock(String plantName) {
+        PlantTestData.ensurePlantExistsWithQuantity(plantName, 0);
     }
 
     @Given("I open the public plant catalog")
@@ -94,6 +104,88 @@ public class CatalogUiSteps {
     @Then("the Buy button should be disabled")
     public void verifyBuyButtonDisabled() {
         assertFalse(catalogPage.isBuyEnabled(requireSelectedPlant()));
+    }
+
+    @Then("Cactus should display the correct out-of-stock information")
+    public void verifyCactusStock() {
+        final String plantName = "Cactus";
+
+        // 1. Searched catalog card state (?search=Cactus)
+        String searchedBadgeText = catalogPage.getStockBadgeText(plantName);
+        String searchedBadgeColor = catalogPage.getStockBadgeColor(plantName);
+        boolean searchedBuyEnabled = catalogPage.isBuyEnabled(plantName);
+
+        // 2. Default (unfiltered) catalog card state
+        catalogPage.resetFilters();
+        String defaultBadgeText = catalogPage.getStockBadgeText(plantName);
+        String defaultBadgeColor = catalogPage.getStockBadgeColor(plantName);
+        boolean defaultBuyEnabled = catalogPage.isBuyEnabled(plantName);
+
+        // 3. Details-page consistency, then return to ?search=Cactus so failure screenshot captures the catalog defect
+        catalogPage.searchPlant(plantName);
+        catalogPage.openPlantDetails(plantName);
+        PlantDetailsPage detailsPage = new PlantDetailsPage(session.page());
+        detailsPage.waitForPageLoaded();
+        String detailsBadgeText = detailsPage.getStockBadgeText();
+        String detailsBadgeColor = detailsPage.getStockBadgeColor();
+        boolean detailsBuyEnabled = detailsPage.isBuyEnabled();
+
+        detailsPage.clickBackToCatalog();
+        catalogPage.waitForLoaded();
+
+        // 4. Public API (catalog list + plant details) & hidden quantity check
+        long cactusId = PlantTestData.findPublicPlantIdByName(plantName);
+        Response catalogApiRes = new PlantCatalogApi().getPlants(Map.of("search", plantName));
+        Response detailsApiRes = new PlantDetailsApi().getPlantById(cactusId);
+
+        assertAll(
+                // Searched catalog UI assertions (fails when BUG-M5-001 is present)
+                () -> assertEquals("Out of Stock", searchedBadgeText,
+                        "Searched catalog badge text for zero-stock Cactus"),
+                () -> assertEquals("rgb(220, 53, 69)", searchedBadgeColor,
+                        "Searched catalog badge color (expected red) for zero-stock Cactus"),
+                () -> assertFalse(searchedBuyEnabled,
+                        "Searched catalog Buy button should be disabled for zero-stock Cactus"),
+                () -> assertFalse(searchedBadgeText.matches(".*\\d+.*"),
+                        "Searched catalog badge should hide exact numeric quantity when stock is 0"),
+
+                // Default unfiltered catalog UI assertions (fails when BUG-M5-001 is present)
+                () -> assertEquals("Out of Stock", defaultBadgeText,
+                        "Default catalog badge text for zero-stock Cactus"),
+                () -> assertEquals("rgb(220, 53, 69)", defaultBadgeColor,
+                        "Default catalog badge color (expected red) for zero-stock Cactus"),
+                () -> assertFalse(defaultBuyEnabled,
+                        "Default catalog Buy button should be disabled for zero-stock Cactus"),
+
+                // Plant Details UI consistency assertions
+                () -> assertEquals("Out of Stock", detailsBadgeText,
+                        "Details screen badge text should show Out of Stock"),
+                () -> assertEquals("rgb(220, 53, 69)", detailsBadgeColor,
+                        "Details screen badge color should be red"),
+                () -> assertFalse(detailsBuyEnabled,
+                        "Details screen Buy button should be disabled"),
+                () -> assertFalse(detailsBadgeText.matches(".*\\d+.*"),
+                        "Details screen badge should hide exact numeric quantity when stock is 0"),
+
+                // Public API consistency & hidden quantity assertions
+                () -> assertEquals(200, catalogApiRes.statusCode()),
+                () -> assertEquals("OUT_OF_STOCK",
+                        catalogApiRes.jsonPath().getString("data.content[0].stockStatus"),
+                        "Public catalog API stockStatus should be OUT_OF_STOCK"),
+                () -> assertEquals("Out of Stock",
+                        catalogApiRes.jsonPath().getString("data.content[0].stockLabel"),
+                        "Public catalog API stockLabel should be Out of Stock"),
+                () -> assertNull(catalogApiRes.jsonPath().get("data.content[0].availableQuantity"),
+                        "Public catalog API availableQuantity should be hidden (null) for zero stock"),
+                () -> assertFalse(catalogApiRes.jsonPath().getBoolean("data.content[0].canBuy"),
+                        "Public catalog API canBuy should be false"),
+                () -> assertEquals(200, detailsApiRes.statusCode()),
+                () -> assertEquals("OUT_OF_STOCK",
+                        detailsApiRes.jsonPath().getString("data.stockStatus"),
+                        "Public details API stockStatus should be OUT_OF_STOCK"),
+                () -> assertNull(detailsApiRes.jsonPath().get("data.availableQuantity"),
+                        "Public details API availableQuantity should be hidden (null) for zero stock")
+        );
     }
 
     @Then("the active catalog page number should be {int}")

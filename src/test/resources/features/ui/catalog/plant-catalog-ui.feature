@@ -95,15 +95,12 @@ Feature: Plant Catalog UI
     Then the catalog page should display 12 plant cards
     And the displayed plant prices across pages 1 and 2 should be in descending order
 
-  @M05_UI_009
-  Scenario: Display red out-of-stock badge and disabled Buy button for zero-stock plant
-    Given the plant "Cactus" exists with quantity 0
+  @M05_UI_009 @BUG-M5-001 @regression
+  Scenario: Verify catalog availability for zero-stock plants
+    Given the plant "Cactus" has zero stock
     And I open the public plant catalog
     When I search the catalog for "Cactus"
-    Then the catalog plant name should be "Cactus"
-    And the stock badge should display "Out of Stock"
-    And the stock badge should be red
-    And the Buy button should be disabled
+    Then Cactus should display the correct out-of-stock information
 
   @M05_UI_010
   Scenario: Display orange Only 1 left badge for single remaining low-stock plant
