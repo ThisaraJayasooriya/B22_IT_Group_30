@@ -69,3 +69,15 @@ Feature: Admin User Management UI
     Then user list page 1 should display 10 rows and pagination should be visible
     When I navigate to user list page "2"
     Then user list page 2 should display the remaining client rows
+
+  @M4-UI-09
+  Scenario: Deactivate a client and confirm
+    Given the default client is active for UI deactivation testing
+    And I am logged in as an admin
+    When I open the Admin User Management page
+    And I search the user management table for "user"
+    And I click Deactivate for the default client
+    Then the deactivation confirmation dialog should ask to deactivate the default client
+    When I confirm deactivation in the dialog
+    Then the user management alert should be "User deactivated successfully."
+    And the default client row should show status "Inactive" with a "Activate" button
