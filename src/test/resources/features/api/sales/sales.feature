@@ -18,3 +18,12 @@ Feature: Admin sales API
     And the sale field "plantId" has the error "Plant is required"
     And the number of sales is unchanged
     And the remaining stock of "Snake Plant" is 20
+
+  @M03-API-003
+  Scenario: Reject a zero quantity
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 20
+    When I submit an admin sale of 0 of "Snake Plant"
+    Then the sales API responds with status 400, success false and message "Validation failed"
+    And the sale field "quantity" has the error "Quantity must be greater than 0"
+    And the number of sales is unchanged
+    And the remaining stock of "Snake Plant" is 20
