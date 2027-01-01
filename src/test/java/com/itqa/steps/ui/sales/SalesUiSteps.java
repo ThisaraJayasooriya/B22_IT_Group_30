@@ -226,4 +226,13 @@ public class SalesUiSteps {
         assertTrue(sales().rows().stream().noneMatch(row -> row.id() == id));
         assertTrue(data.salesOf(label).isEmpty());
     }
+
+    @When("I cancel the sale deletion")
+    public void cancelDelete() { sales().cancelDelete(); }
+
+    @Then("no sales message is shown")
+    public void verifyNoMessage() { assertFalse(sales().hasAlert(), sales().alertText()); }
+
+    @Then("the sale of {string} is still listed")
+    public void verifyStillListed(String label) { row(label); }
 }

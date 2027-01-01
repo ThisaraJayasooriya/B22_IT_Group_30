@@ -128,3 +128,17 @@ Feature: Admin sales pages
     Then the sales list shows the message "Sale deleted successfully"
     And the deleted sale of "Rubber Plant" has gone from the list
     And the remaining stock of "Rubber Plant" is 5
+
+  @M03-UI-011
+  Scenario: Cancel a sale deletion
+    Given a sales test plant "Jade Plant" priced "10.00" with stock 10
+    And the admin has sold 2 of "Jade Plant"
+    When I open the sales list
+    And I search the sales list for this scenario's plants
+    And I choose to delete the sale of "Jade Plant"
+    And I cancel the sale deletion
+    Then no sales message is shown
+    When I open the sales list
+    And I search the sales list for this scenario's plants
+    Then the sale of "Jade Plant" is still listed
+    And the remaining stock of "Jade Plant" is 8
