@@ -79,3 +79,14 @@ Feature: Admin sales API
     Then the sales API responds with status 404, success false and message "Sale not found"
     And the number of sales is unchanged
     And the remaining stock of "Snake Plant" is 20
+
+  @M03-API-010
+  Scenario: Search sales by partial plant name ignoring case
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 20
+    And a sales test plant "Aloe Vera" priced "8.50" with stock 15
+    And the admin has sold 1 of "Snake Plant"
+    And the admin has sold 1 of "Aloe Vera"
+    When I search the sales for "sNaKe"
+    Then the sales API responds with status 200, success true and message "Sales retrieved successfully"
+    And all and only the sales matching "sNaKe" by plant or customer are returned
+    And the results include the sale of "Snake Plant" but not the sale of "Aloe Vera"

@@ -13,6 +13,7 @@ public class SalesApiSteps {
     private final SalesTestData data;
     private int salesBefore;
     private long deletedSaleId;
+    private List<Map<String, Object>> rows;
 
     public SalesApiSteps(SalesTestData data) { this.data = data; }
 
@@ -107,5 +108,31 @@ public class SalesApiSteps {
                 "Precondition: sale " + id + " must not exist");
         salesBefore = data.totalSales();
         data.lastResponse(data.sales().delete(id));
+    }
+
+    private Set<Long> ids(Collection<Map<String, Object>> sales) {
+        return sales.stream().map(SalesTestData::id).collect(Collectors.toSet());
+    }
+
+    @When("I search the sales for {string}")
+    public void searchSales(String text) {
+        data.lastResponse(data.sales().list(Map.of("search", text, "page", 1, "size", 100)));
+        rows = data.allSales(Map.of("search", text));
+    }
+
+    @Then("all and only the sales matching {string} by plant or customer are returned")
+    public void verifySearch(String text) {
+        String needle = text.toLowerCase(Locale.ROOT);
+        Set<Long> expected = ids(data.allSales(Map.of()).stream()
+                .filter(sale -> String.valueOf(sale.get("plantName")).toLowerCase(Locale.ROOT).contains(needle)
+                        || String.valueOf(sale.get("customer")).toLowerCase(Locale.ROOT).contains(needle))
+                .toList());
+        assertEquals(expected, ids(rows));
+    }
+
+    @Then("the results include the sale of {string} but not the sale of {string}")
+    public void verifyIncludedAndExcluded(String included, String excluded) {
+        assertTrue(ids(rows).contains(SalesTestData.id(data.recorded(included))));
+        assertFalse(ids(rows).contains(SalesTestData.id(data.recorded(excluded))));
     }
 }
