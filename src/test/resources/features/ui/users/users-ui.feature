@@ -30,3 +30,10 @@ Feature: Admin User Management UI
     When I open the Admin User Management page
     And I search the user management table for "QATRAINING"
     Then all visible user rows should match "QATRAINING" in username or email
+
+  @M4-UI-05
+  Scenario: Search with no matching user
+    Given I am logged in as an admin
+    When I open the Admin User Management page
+    And I search the user management table for "zzzzzz"
+    Then the user management empty message should be "No users found"
