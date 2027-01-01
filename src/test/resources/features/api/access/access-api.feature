@@ -19,3 +19,11 @@ Feature: API Role-Based Access Control
     When I list client users with invalid token "abc123"
     Then the access control API status should be 401
     And the access control API response should indicate success false with message "Invalid or expired token"
+
+  @M4-API-10
+  Scenario: Client token cannot deactivate a user
+    Given I am authenticated for access control with a client token
+    When I try to deactivate an active client using the client token
+    Then the access control API status should be 403
+    And the access control API response should indicate success false with message "You do not have permission to access this resource"
+    And the target client status should remain unchanged
