@@ -84,6 +84,41 @@ public class DashboardUiSteps {
                 "Expected 2 decimal places in revenue: " + dashboard().totalRevenueText());
     }
 
+    @When("an unauthenticated guest navigates to the Admin Dashboard")
+    public void guestNavigatesToDashboard() {
+        dashboard().openAsGuest();
+    }
+
+    @Then("the guest should be redirected to {string}")
+    public void verifyGuestRedirectedTo(String expectedPath) {
+        assertEquals(expectedPath, dashboard().currentPath());
+    }
+
+    @Then("the Dashboard client user counts should match the client users list and exclude admin accounts")
+    public void verifyDashboardClientUserCountsExcludeAdmins() {
+        dashboard().waitUntilLoaded();
+        List<Map<String, Object>> users = given()
+                .spec(data.adminSpec())
+                .queryParams(Map.of("page", 1, "size", 100))
+                .when()
+                .get("/api/admin/users")
+                .jsonPath()
+                .getList("data.content");
+        assertNotNull(users);
+
+        long expectedTotal = users.size();
+        long expectedActive = users.stream()
+                .filter(u -> "ACTIVE".equalsIgnoreCase(String.valueOf(u.get("status"))))
+                .count();
+        long expectedInactive = expectedTotal - expectedActive;
+        boolean containsAdmin = users.stream().anyMatch(u -> "ADMIN".equalsIgnoreCase(String.valueOf(u.get("role"))));
+
+        assertFalse(containsAdmin, "Expected /api/admin/users client list to exclude Admin accounts");
+        assertEquals(expectedTotal, dashboard().totalUsersCount());
+        assertEquals(expectedActive, dashboard().activeUsersCount());
+        assertEquals(expectedInactive, dashboard().inactiveUsersCount());
+    }
+
     @When("I view the Admin Dashboard after login")
     public void viewDashboardAfterLogin() {
         dashboard().waitUntilLoaded();

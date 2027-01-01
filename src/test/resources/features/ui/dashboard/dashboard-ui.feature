@@ -20,3 +20,10 @@ Feature: Admin Dashboard UI
     And I record the baseline sales count and total revenue on the Admin Dashboard
     When I record 1 Admin sale of 15.50 and 1 Client purchase of 20.00 and reload the Admin Dashboard
     Then the Dashboard total sales should increase by 2 and total revenue should increase by 35.50 with 2 decimal places
+
+  @TC-M1-UI-15
+  Scenario: Verify Client User counts exclude Admins and Guest access redirects to login
+    When an unauthenticated guest navigates to the Admin Dashboard
+    Then the guest should be redirected to "/admin/login"
+    When I am logged in as an admin
+    Then the Dashboard client user counts should match the client users list and exclude admin accounts
