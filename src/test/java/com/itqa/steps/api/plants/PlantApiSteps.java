@@ -302,4 +302,28 @@ public class PlantApiSteps {
         }).toList();
         assertEquals(tagged, actual);
     }
+
+    @Then("the M2 seed plants should be paged via API with size {int} as:")
+    public void verifySeedPages(int size, DataTable table) {
+        List<Executable> checks = new ArrayList<>();
+        for (Map<String, String> expected : table.asMaps()) {
+            response = data.plants().list(
+                    Map.of("search", data.unique("M2-"), "page", expected.get("page"), "size", size));
+            Response pageResponse = response;
+            JsonPath page = json(pageResponse);
+            String label = "page " + expected.get("page") + " ";
+            List<String> names = expected.get("names") == null ? List.of()
+                    : Arrays.stream(expected.get("names").split(", ")).map(data::unique).toList();
+            checks.add(() -> assertEquals(200, pageResponse.statusCode(), label + "HTTP status"));
+            checks.add(() -> assertEquals(names, page.getList("data.content.name"), label + "plants"));
+            checks.add(() -> assertEquals(8, page.getInt("data.totalElements"), label + "totalElements"));
+            checks.add(() -> assertEquals(size, page.getInt("data.size"), label + "size"));
+            for (String field : List.of("page", "totalPages", "first", "last")) {
+                if (expected.get(field) != null) {
+                    checks.add(() -> assertEquals(expected.get(field), page.getString("data." + field), label + field));
+                }
+            }
+        }
+        assertAll(checks);
+    }
 }

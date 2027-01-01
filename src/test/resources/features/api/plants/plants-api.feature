@@ -266,3 +266,41 @@ Feature: Admin Plant Management API
       | M2-Cactus Mini |
       | M2-Basil Sweet |
       | M2-Aloe Gel    |
+
+  @PL-API-014 @regression @BUG-PL-002
+  Scenario: Paginate the Admin plant list without skipping or repeating a plant
+    Given the M2 seed plants exist
+    Then the M2 seed plants should be paged via API with size 3 as:
+      | page | names                                       | totalPages | first | last  |
+      | 1    | M2-Aloe Gel, M2-Basil Sweet, M2-Cactus Mini | 3          | true  | false |
+      | 2    | M2-Fern Sword, M2-Mint, M2-Orchid           | 3          | false | false |
+      | 3    | M2-Rose_Red, M2-Roses Pink                  | 3          | false | true  |
+      | 4    |                                             | 3          |       |       |
+
+  @PL-API-014
+  Scenario Outline: Accept the page size boundaries - size <size>
+    Given the M2 seed plants exist
+    When I list admin plants via API with:
+      | search | M2-    |
+      | size   | <size> |
+    Then the admin plant API should respond 200 with message "Plants retrieved successfully"
+    And the admin plant page details should be:
+      | page | size   | totalElements | totalPages | returned   |
+      | 1    | <size> | 8             | <pages>    | <returned> |
+
+    Examples:
+      | size | pages | returned |
+      | 1    | 8     | 1        |
+      | 100  | 1     | 8        |
+
+  @PL-API-014
+  Scenario Outline: Reject an invalid list parameter - <parameter>=<value>
+    When I list admin plants via API with:
+      | <parameter> | <value> |
+    Then the admin plant API should respond 400 with message "<message>"
+
+    Examples:
+      | parameter | value | message                                              |
+      | size      | 0     | Size must be between 1 and 100                       |
+      | sortBy    | color | Invalid sortBy value. Allowed: name, price, quantity |
+      | sortDir   | up    | Invalid sortDir value. Allowed: asc, desc            |
