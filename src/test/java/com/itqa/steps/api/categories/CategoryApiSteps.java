@@ -47,6 +47,21 @@ public class CategoryApiSteps {
         mainCategoryId = data.createMainCategory(mainCategoryName);
     }
 
+    @Given("an existing sub-category with unique prefix {string} under the main category")
+    public void existingSubCategoryUnderMain(String prefix) {
+        String name = data.uniqueCategoryName(prefix);
+        subCategoryId = data.createSubCategory(name, mainCategoryId);
+    }
+
+    @When("I create a category via API with unique prefix {string} under the sub-category")
+    public void createCategoryUnderSubCategory(String prefix) {
+        lastCategoryName = data.uniqueCategoryName(prefix);
+        response = data.categoryApi().create(lastCategoryName, subCategoryId);
+        if (response.statusCode() == 201) {
+            data.trackCategory(response.jsonPath().getLong("data.id"));
+        }
+    }
+
     @When("I submit a lowercase duplicate of the existing main category via API")
     public void submitLowercaseDuplicateMainCategory() {
         response = data.categoryApi().create(mainCategoryName.toLowerCase(), null);

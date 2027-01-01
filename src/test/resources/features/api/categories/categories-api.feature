@@ -50,3 +50,13 @@ Feature: Admin Categories API
     Then the category API response status should be 409
     And the category API response should indicate failure with message "Validation failed"
     And the category API field error for "name" should be "Category name already exists"
+
+  @TC-M1-API-07
+  Scenario: Enforce 2-level hierarchy (reject sub-category as parent)
+    Given I am authenticated as an admin via API
+    And an existing main category with unique prefix "Ind"
+    And an existing sub-category with unique prefix "Frn" under the main category
+    When I create a category via API with unique prefix "Bos" under the sub-category
+    Then the category API response status should be 400
+    And the category API response should indicate failure with message "Validation failed"
+    And the category API field error for "parentId" should be "Parent category must be a main category"
