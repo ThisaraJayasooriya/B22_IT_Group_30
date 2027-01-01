@@ -13,3 +13,9 @@ Feature: API Role-Based Access Control
     When I list client users with the client token
     Then the access control API status should be 403
     And the access control API response should indicate success false with message "You do not have permission to access this resource"
+
+  @M4-API-04
+  Scenario: List users with an invalid token
+    When I list client users with invalid token "abc123"
+    Then the access control API status should be 401
+    And the access control API response should indicate success false with message "Invalid or expired token"
