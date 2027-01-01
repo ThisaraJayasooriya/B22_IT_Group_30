@@ -62,3 +62,13 @@ Feature: Admin Categories UI
     And a sub-category exists with 2 assigned plants
     When I attempt to delete the sub-category from the Categories UI and confirm
     Then the categories page should display alert "Category cannot be deleted because it has 2 plants."
+
+  @TC-M1-UI-09
+  Scenario: Delete an unused category and verify confirmation prompt cancel/confirm flow
+    Given I am logged in as an admin
+    And a single unused main category exists with unique prefix "Zen"
+    When I click Delete on the unused category and cancel the confirmation dialog
+    Then the unused category should still be visible in the list
+    When I click Delete on the unused category and confirm the deletion
+    Then the categories page should display alert "Category deleted successfully"
+    And the unused category should be removed from the list

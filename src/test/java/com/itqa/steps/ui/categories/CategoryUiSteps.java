@@ -115,6 +115,31 @@ public class CategoryUiSteps {
                 "Expected alert containing '" + expectedAlert + "' but got: " + categories().alertText());
     }
 
+    @When("I click Delete on the unused category and cancel the confirmation dialog")
+    public void deleteUnusedCategoryAndCancel() {
+        categories().open();
+        categories().search(firstParentName);
+        categories().clickDeleteAndCancel(firstParentName);
+    }
+
+    @Then("the unused category should still be visible in the list")
+    public void verifyUnusedCategoryStillVisible() {
+        assertTrue(categories().hasCategoryNamed(firstParentName),
+                "Expected category '" + firstParentName + "' to remain after canceling delete");
+    }
+
+    @When("I click Delete on the unused category and confirm the deletion")
+    public void deleteUnusedCategoryAndConfirm() {
+        categories().clickDeleteAndConfirm(firstParentName);
+        data.untrackCategory(firstParentId);
+    }
+
+    @Then("the unused category should be removed from the list")
+    public void verifyUnusedCategoryRemoved() {
+        assertFalse(categories().hasCategoryNamed(firstParentName),
+                "Expected category '" + firstParentName + "' to be removed after confirming delete");
+    }
+
     @When("I navigate to the Edit Category page for non-existent ID {long}")
     public void openEditNonExistentId(long id) {
         form().openEditNonExistent(id);
