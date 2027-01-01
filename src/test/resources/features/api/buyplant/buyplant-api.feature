@@ -16,3 +16,14 @@ Feature: Buy Plant API (Member 6)
     Then the API response status should be 200
     And the API response success should be true and message should be "Purchase details retrieved successfully"
     And the buy-info API response should match the fixture plant details
+
+  @regression @API-M6-011 @BUG-M6-001
+  Scenario: Verify successful purchase, total calculation, stock reduction and admin sale linkage
+    Given I am authenticated as an active client for API requests
+    And a plant fixture exists with price 12.50 and stock 10
+    When I send a purchase API request for the fixture plant with quantity 3
+    Then the API response status should be 201
+    And the API response success should be true and message should be "Purchase completed successfully."
+    And the purchase API response should record quantity 3, unitPrice 12.50 and totalPrice 37.50
+    And admin sales should include the new purchase for the client
+    And the fixture plant available stock via API should be 7
