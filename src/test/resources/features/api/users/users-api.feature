@@ -38,3 +38,11 @@ Feature: Admin User Management API
     Then the user management API status should be 400
     And the user management API response should indicate success false
     And the user management API message should start with "Invalid sortBy value. Allowed:"
+
+  @M4-API-09
+  Scenario: Reject page number below 1
+    Given I am authenticated for user management as an admin
+    When I list client users with page 0
+    Then the user management API status should be 400
+    And the user management API response should indicate success false
+    And the user management API message should be "Page must be 1 or greater"
