@@ -324,4 +324,13 @@ public class PlantUiSteps {
         assertEquals(resolved, path(), "The form must stay open");
         assertEquals(message, form().error(field), "Message below " + field);
     }
+
+    @Then("the Low badge of Admin plant {string} should be {word} and the API lowStock value should be {word}")
+    public void verifyBadgeMatchesApi(String name, String badge, String lowStock) {
+        PlantRow row = list().plant(data.unique(name));
+        String apiValue = json(data.plants().getById(data.plantId(name))).getString("data.lowStock");
+        assertAll(
+                () -> assertEquals(lowStock, apiValue, "API lowStock"),
+                () -> assertEquals(badge, badge(row), "Low badge at quantity " + row.quantity()));
+    }
 }

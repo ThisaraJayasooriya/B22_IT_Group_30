@@ -23,3 +23,18 @@ Feature: Admin Plant Management pages regression checks
     And I save the plant form
     Then the plant form should stay on "/admin/plants/edit/{QA Zero Edit UI}" with "Price must be greater than 0" below "Price"
     And admin plant "QA Zero Edit UI" should be saved as "QA Zero Edit UI" in "Herbs" with price "95.50" and quantity 5
+
+  @BUG-PL-003
+  Scenario Outline: Match the Low badge to the API lowStock value - quantity <quantity>
+    Given an admin plant "QA Low Stock" exists in "Herbs" with price "10.00" and quantity <quantity>
+    When I open the Admin plant list
+    And I search the Admin plant list for "QA Low Stock"
+    Then the Low badge of Admin plant "QA Low Stock" should be <badge> and the API lowStock value should be <lowStock>
+
+    Examples:
+      | quantity | badge  | lowStock |
+      | 0        | shown  | true     |
+      | 4        | shown  | true     |
+      | 5        | hidden | false    |
+      | 6        | hidden | false    |
+      | 12       | hidden | false    |
