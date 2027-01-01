@@ -23,3 +23,12 @@ Feature: My Purchases page
     And my purchases are shown newest first
     And my purchases offer no edit or cancel action
     And the purchase of "Jade Plant" by the other client is not shown
+
+  # Another client has a purchase, so the result does not depend on existing records (BUG-M5-002, Member 5).
+  @regression @M03-UI-013 @BUG-M5-002
+  Scenario: Show an empty purchase history
+    Given a sales test plant "Aloe Vera" priced "8.50" with stock 15
+    And the client has purchased 1 of "Aloe Vera"
+    And I am logged in as the new client "qa_empty3"
+    When I open My Purchases
+    Then My Purchases shows "You have not made any purchases yet." and no purchase rows

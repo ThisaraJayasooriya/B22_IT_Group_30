@@ -61,4 +61,18 @@ public class PurchasesUiSteps {
         String date = row(label).purchaseDate();
         assertTrue(date.matches("\\d{2} [A-Z][a-z]{2,3} \\d{4}, \\d{2}:\\d{2}"), date);
     }
+
+    @Given("I am logged in as the new client {string}")
+    public void loginAsNewClient(String prefix) {
+        SalesTestData.TestClient client = data.registerClient(prefix);
+        ClientLoginPage login = new ClientLoginPage(session.page());
+        login.open();
+        login.loginAndWaitForCatalog(client.username(), client.password());
+    }
+
+    @Then("My Purchases shows {string} and no purchase rows")
+    public void verifyEmpty(String message) {
+        assertEquals(List.of(), purchases().rows(), "A client without purchases must see no rows");
+        assertEquals(message, purchases().emptyText());
+    }
 }
