@@ -12,7 +12,9 @@ public class CategoryApiSteps {
     private final M01TestDataSupport data;
     private Response response;
     private String lastCategoryName;
+    private String mainCategoryName;
     private Long mainCategoryId;
+    private Long secondMainCategoryId;
     private Long subCategoryId;
 
     public CategoryApiSteps(M01TestDataSupport data) {
@@ -41,8 +43,16 @@ public class CategoryApiSteps {
 
     @Given("an existing main category with unique prefix {string}")
     public void existingMainCategory(String prefix) {
-        String name = data.uniqueCategoryName(prefix);
-        mainCategoryId = data.createMainCategory(name);
+        mainCategoryName = data.uniqueCategoryName(prefix);
+        mainCategoryId = data.createMainCategory(mainCategoryName);
+    }
+
+    @When("I submit a lowercase duplicate of the existing main category via API")
+    public void submitLowercaseDuplicateMainCategory() {
+        response = data.categoryApi().create(mainCategoryName.toLowerCase(), null);
+        if (response.statusCode() == 201) {
+            data.trackCategory(response.jsonPath().getLong("data.id"));
+        }
     }
 
     @When("I create a sub-category via API with unique prefix {string} under the main category")

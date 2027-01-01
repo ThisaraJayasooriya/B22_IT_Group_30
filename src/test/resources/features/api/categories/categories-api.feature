@@ -41,3 +41,12 @@ Feature: Admin Categories API
     Then the category API response status should be 400
     And the category API response should indicate failure with message "Validation failed"
     And the category API field error for "name" should be "Category name must be between 3 and 10 characters"
+
+  @TC-M1-API-06
+  Scenario: Reject duplicate category name (case-insensitive) under same parent
+    Given I am authenticated as an admin via API
+    And an existing main category with unique prefix "Ind"
+    When I submit a lowercase duplicate of the existing main category via API
+    Then the category API response status should be 409
+    And the category API response should indicate failure with message "Validation failed"
+    And the category API field error for "name" should be "Category name already exists"
