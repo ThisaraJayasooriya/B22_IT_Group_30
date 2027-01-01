@@ -8,3 +8,12 @@ Feature: Admin Categories API
     Then the category API response status should be 201
     And the category API response should indicate success with message "Category created successfully"
     And the created category data should have the submitted name and null parentId
+
+  @TC-M1-API-02
+  Scenario: Create a valid sub-category under an existing main category
+    Given I am authenticated as an admin via API
+    And an existing main category with unique prefix "Ind"
+    When I create a sub-category via API with unique prefix "Frn" under the main category
+    Then the category API response status should be 201
+    And the category API response should indicate success with message "Category created successfully"
+    And the created category data should have the submitted name and the main category parentId

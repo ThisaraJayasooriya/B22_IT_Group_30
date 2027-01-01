@@ -12,6 +12,8 @@ public class CategoryApiSteps {
     private final M01TestDataSupport data;
     private Response response;
     private String lastCategoryName;
+    private Long mainCategoryId;
+    private Long subCategoryId;
 
     public CategoryApiSteps(M01TestDataSupport data) {
         this.data = data;
@@ -32,8 +34,32 @@ public class CategoryApiSteps {
         lastCategoryName = data.uniqueCategoryName(prefix);
         response = data.categoryApi().create(lastCategoryName, null);
         if (response.statusCode() == 201) {
-            data.trackCategory(response.jsonPath().getLong("data.id"));
+            mainCategoryId = response.jsonPath().getLong("data.id");
+            data.trackCategory(mainCategoryId);
         }
+    }
+
+    @Given("an existing main category with unique prefix {string}")
+    public void existingMainCategory(String prefix) {
+        String name = data.uniqueCategoryName(prefix);
+        mainCategoryId = data.createMainCategory(name);
+    }
+
+    @When("I create a sub-category via API with unique prefix {string} under the main category")
+    public void createSubCategoryUnderMain(String prefix) {
+        lastCategoryName = data.uniqueCategoryName(prefix);
+        response = data.categoryApi().create(lastCategoryName, mainCategoryId);
+        if (response.statusCode() == 201) {
+            subCategoryId = response.jsonPath().getLong("data.id");
+            data.trackCategory(subCategoryId);
+        }
+    }
+
+    @Then("the created category data should have the submitted name and the main category parentId")
+    public void verifyCreatedSubCategoryData() {
+        assertNotNull(response.jsonPath().get("data.id"));
+        assertEquals(lastCategoryName, response.jsonPath().getString("data.name"));
+        assertEquals(mainCategoryId, response.jsonPath().getLong("data.parentId"));
     }
 
     @Then("the category API response status should be {int}")
