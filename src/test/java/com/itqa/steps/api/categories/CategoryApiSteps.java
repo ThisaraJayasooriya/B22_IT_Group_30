@@ -13,6 +13,7 @@ public class CategoryApiSteps {
     private Response response;
     private String lastCategoryName;
     private String mainCategoryName;
+    private String subCategoryName;
     private Long mainCategoryId;
     private Long secondMainCategoryId;
     private Long subCategoryId;
@@ -49,8 +50,18 @@ public class CategoryApiSteps {
 
     @Given("an existing sub-category with unique prefix {string} under the main category")
     public void existingSubCategoryUnderMain(String prefix) {
-        String name = data.uniqueCategoryName(prefix);
-        subCategoryId = data.createSubCategory(name, mainCategoryId);
+        subCategoryName = data.uniqueCategoryName(prefix);
+        subCategoryId = data.createSubCategory(subCategoryName, mainCategoryId);
+    }
+
+    @Given("a plant exists under the sub-category")
+    public void plantExistsUnderSubCategory() {
+        data.createPlant("Plt" + System.nanoTime() % 100000, subCategoryId, 12.50, 5);
+    }
+
+    @When("I update the sub-category via API setting its parentId to null")
+    public void updateSubCategoryParentToNull() {
+        response = data.categoryApi().update(subCategoryId, subCategoryName, null);
     }
 
     @When("I create a category via API with unique prefix {string} under the sub-category")

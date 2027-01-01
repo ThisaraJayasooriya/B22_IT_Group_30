@@ -80,3 +80,14 @@ Feature: Admin Categories API
     Then the category API response status should be 400
     And the category API response should indicate failure with message "Validation failed"
     And the category API field error for "parentId" should be "A category with sub-categories cannot be moved under another category"
+
+  @TC-M1-API-10
+  Scenario: Prevent converting a sub-category with plants into a main category
+    Given I am authenticated as an admin via API
+    And an existing main category with unique prefix "Ind"
+    And an existing sub-category with unique prefix "Frn" under the main category
+    And a plant exists under the sub-category
+    When I update the sub-category via API setting its parentId to null
+    Then the category API response status should be 400
+    And the category API response should indicate failure with message "Validation failed"
+    And the category API field error for "parentId" should be "A category with plants must stay a sub-category"
