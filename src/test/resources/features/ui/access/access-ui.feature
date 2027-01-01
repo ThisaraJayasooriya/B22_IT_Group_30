@@ -24,3 +24,11 @@ Feature: UI Access Control and Session Enforcement
     When a guest navigates directly to the Admin User Management page
     Then the client should be redirected to "/admin/login"
     And no admin user management data should be visible
+
+  @M4-UI-15
+  Scenario: Guest opens protected My Purchases page and returns after login
+    When a guest opens the protected My Purchases page
+    Then the client should be redirected to "/client/login"
+    And the client login redirect URL should preserve returnTo "/client/purchases"
+    When the guest logs in with valid client credentials on the redirected login page
+    Then the client should be redirected to "/client/purchases"
