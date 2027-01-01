@@ -7,3 +7,9 @@ Feature: Client Registration UI (Member 6)
     When I submit a valid registration form with fullName "Green Garden Client", email "m6ui01<unique>@example.com", username "m6ui01<unique>", password "Green123A", confirmPassword "Green123A"
     Then I should be on "/client/login"
     And the client login page should display the alert "Registration successful. Please log in."
+
+  @UI-M6-002
+  Scenario: Reject a one-character full name
+    Given I open the client registration page as a guest
+    When I submit the registration form with fullName "A", email "m6ui02<unique>@example.com", username "m6ui02<unique>", password "Green123A", confirmPassword "Green123A"
+    Then I should remain on the registration page and see error "Full name must be between 2 and 50 characters" for field "fullName"
