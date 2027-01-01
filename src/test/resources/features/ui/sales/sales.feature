@@ -23,3 +23,14 @@ Feature: Admin sales pages
     Then the sale of "Aloe Vera" is listed before the sale of "Snake Plant"
     And the sale of "Snake Plant" shows quantity "2", total "25.00" and the admin as customer
     And the sale of "Aloe Vera" shows quantity "1", total "8.50" and the client as customer
+
+  @M03-UI-002
+  Scenario: Search sales by customer
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 20
+    And a sales test plant "Aloe Vera" priced "8.50" with stock 15
+    And the admin has sold 1 of "Snake Plant"
+    And the client has purchased 1 of "Aloe Vera"
+    When I open the sales list
+    And I search the sales list for the client username in mixed case
+    Then only sales matching the client username are shown
+    And the sales list shows "Aloe Vera" but not "Snake Plant"

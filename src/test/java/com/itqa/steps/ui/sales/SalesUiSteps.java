@@ -66,4 +66,33 @@ public class SalesUiSteps {
         assertEquals(customer, row.customer());
         assertEquals(SalesTestData.storeDateTime(row.soldAtUtc()), row.soldDate());
     }
+
+    /** Alternates the letter case, e.g. "user" becomes "UsEr". */
+    private String mixedCaseUsername() {
+        StringBuilder text = new StringBuilder();
+        String name = data.clientUsername();
+        for (int i = 0; i < name.length(); i++) {
+            text.append(i % 2 == 0 ? Character.toUpperCase(name.charAt(i)) : Character.toLowerCase(name.charAt(i)));
+        }
+        return text.toString();
+    }
+
+    @When("I search the sales list for the client username in mixed case")
+    public void searchByCustomer() { sales().searchFor(mixedCaseUsername()); }
+
+    @Then("only sales matching the client username are shown")
+    public void verifyCustomerSearch() {
+        String needle = data.clientUsername().toLowerCase(Locale.ROOT);
+        List<SalesPage.Row> rows = sales().rows();
+        assertFalse(rows.isEmpty());
+        assertTrue(rows.stream().allMatch(row -> row.customer().toLowerCase(Locale.ROOT).contains(needle)
+                || row.plant().toLowerCase(Locale.ROOT).contains(needle)), rows.toString());
+    }
+
+    @Then("the sales list shows {string} but not {string}")
+    public void verifyShownAndHidden(String shown, String hidden) {
+        List<String> plants = sales().rows().stream().map(SalesPage.Row::plant).toList();
+        assertTrue(plants.contains(data.plant(shown).name()), plants.toString());
+        assertFalse(plants.contains(data.plant(hidden).name()), plants.toString());
+    }
 }
