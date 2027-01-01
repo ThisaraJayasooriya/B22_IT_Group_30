@@ -78,3 +78,12 @@ Feature: Buy Plant UI (Member 6)
     When I open the Buy Plant page for the fixture plant
     And I enter purchase quantity "10" on the Buy Plant page
     Then the Buy Plant total price should display "125.00"
+
+  @regression @UI-M6-017 @BUG-M6-004
+  Scenario: Display SRS validation message when purchase quantity is zero
+    Given a plant fixture exists with price 12.50 and stock 10
+    And I am logged in as a client
+    When I open the Buy Plant page for the fixture plant
+    And I enter purchase quantity "0" on the Buy Plant page
+    And I click Confirm Purchase on the Buy Plant page
+    Then I should remain on the Buy Plant page and see quantity validation error "Quantity must be greater than 0"
