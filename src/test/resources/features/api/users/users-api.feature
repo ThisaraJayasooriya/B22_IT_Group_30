@@ -15,3 +15,11 @@ Feature: Admin User Management API
     When I search client users by "USER"
     Then the user management API status should be 200
     And every returned client should match "USER" in username or email and include the default client
+
+  @M4-API-06
+  Scenario: Filter users by Inactive status
+    Given I am authenticated for user management as an admin
+    And at least one client account is inactive for user management
+    When I filter client users by status "INACTIVE"
+    Then the user management API status should be 200
+    And every returned client should have status "INACTIVE"
