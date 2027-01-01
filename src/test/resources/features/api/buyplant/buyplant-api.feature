@@ -47,3 +47,13 @@ Feature: Buy Plant API (Member 6)
     And the API response success should be false and message should be "Validation failed"
     And the API validation error for field "quantity" should be "Quantity must be a whole number"
     And the fixture plant stock and admin sales count should remain unchanged
+
+  @API-M6-014
+  Scenario: Reject quantity exceeding available stock
+    Given I am authenticated as an active client for API requests
+    And a plant fixture exists with price 12.50 and stock 7
+    When I send a purchase API request for the fixture plant with quantity 8
+    Then the API response status should be 400
+    And the API response success should be false and message should be "Validation failed"
+    And the API validation error for field "quantity" should be "Only 7 items available in stock"
+    And the fixture plant stock and admin sales count should remain unchanged
