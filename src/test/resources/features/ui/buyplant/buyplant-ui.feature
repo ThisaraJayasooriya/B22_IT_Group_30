@@ -42,3 +42,14 @@ Feature: Buy Plant UI (Member 6)
     And I click Confirm Purchase on the Buy Plant page
     Then I should remain on the Buy Plant page and see quantity validation error "Quantity must be a whole number"
     And the fixture plant stock and admin sales count should remain unchanged
+
+  @UI-M6-013
+  Scenario: Reject purchase when stock drops after page load
+    Given a plant fixture exists with price 15.75 and stock 6
+    And I am logged in as a client
+    When I open the Buy Plant page for the fixture plant
+    And I enter purchase quantity "5" on the Buy Plant page
+    And another session sells 4 units of the fixture plant via Admin API
+    And I click Confirm Purchase on the Buy Plant page
+    Then I should remain on the Buy Plant page and see quantity validation error "Only 2 items available in stock"
+    And the fixture plant available stock via API should be 2
