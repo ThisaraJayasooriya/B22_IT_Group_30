@@ -43,3 +43,9 @@ Feature: Client Registration UI (Member 6)
     Given I open the client registration page as a guest
     When I submit the registration form with fullName "Green Garden Client", email "m6ui07<unique>@example.com", username "m6ui07<unique>", password "Green123A", confirmPassword ""
     Then I should remain on the registration page and see error "Please confirm your password" for field "confirmPassword"
+
+  @UI-M6-008
+  Scenario: Mask password and confirmation input
+    Given I open the client registration page as a guest
+    When I enter password "GardenSecure9" and confirm password "GardenSecure9" on the registration page
+    Then both registration password fields should mask their input
