@@ -19,3 +19,9 @@ Feature: Client Registration UI (Member 6)
     Given I open the client registration page as a guest
     When I submit the registration form with fullName "Green Garden Client", email "", username "m6ui03<unique>", password "Green123A", confirmPassword "Green123A"
     Then I should remain on the registration page and see error "Email is required" for field "email"
+
+  @UI-M6-004
+  Scenario: Reject invalid username characters
+    Given I open the client registration page as a guest
+    When I submit the registration form with fullName "Green Garden Client", email "m6ui04<unique>@example.com", username "m6-ui04", password "Green123A", confirmPassword "Green123A"
+    Then I should remain on the registration page and see error "Username can only contain letters, numbers and underscores" for field "username"
