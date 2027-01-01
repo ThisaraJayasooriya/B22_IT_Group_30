@@ -11,3 +11,10 @@ Feature: UI Access Control and Session Enforcement
       | passwordType | expectedMessage                                |
       | correct      | Your account is inactive. Please contact support. |
       | wrong        | Invalid username or password.                  |
+
+  @M4-UI-13
+  Scenario: Logged-in client is logged out when deactivated
+    Given the default client is active and logged into the Client App
+    When the admin deactivates that client and the client reloads the catalog page
+    Then the client should be redirected to "/client/login"
+    And the client login alert message should be "Your account is inactive. Please contact support."
