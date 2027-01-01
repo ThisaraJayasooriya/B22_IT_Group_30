@@ -50,3 +50,13 @@ Feature: Admin User Management UI
     Then all visible user rows should display status badge "Active"
     When I select the user status filter "ALL"
     Then the user management table should contain both "Active" and "Inactive" rows
+
+  @M4-UI-07
+  Scenario: Sort by Username ascending then descending
+    Given I am logged in as an admin
+    When I open the Admin User Management page
+    Then the default user management sort should be "registeredDate" "descending"
+    When I click the "Username" column header to sort users
+    Then the visible usernames should be sorted "asc"
+    When I click the "Username" column header to sort users
+    Then the visible usernames should be sorted "desc"
