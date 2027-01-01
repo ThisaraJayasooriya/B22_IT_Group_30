@@ -219,3 +219,15 @@ Feature: Admin Plant Management pages
     Then these Admin plant rows should be shown:
       | name       | category  | price | quantity | low   |
       | Peace Lily | Flowering | 52.00 | 3        | shown |
+
+  @PL-UI-014
+  Scenario: Delete a plant without sales records with confirmation
+    Given an admin plant "QA Delete UI" exists in "Herbs" with price "10.00" and quantity 2
+    When I open the Admin plant list
+    And I search the Admin plant list for "QA Delete UI"
+    And I click Delete for Admin plant "QA Delete UI" and cancel
+    Then Admin plant "QA Delete UI" should still be listed and no message shown
+    When I click Delete for Admin plant "QA Delete UI" and confirm
+    Then the Admin plant list should display the success message "Plant deleted successfully"
+    When I search the Admin plant list for "QA Delete UI"
+    Then the Admin plant list should be empty with "No plants found"

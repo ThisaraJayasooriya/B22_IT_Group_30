@@ -288,4 +288,25 @@ public class PlantUiSteps {
         assertEquals(List.of(data.unique(name), category, price, quantity),
                 List.of(form().name(), form().category(), form().price(), form().quantity()));
     }
+
+    @When("I click Delete for Admin plant {string} and cancel")
+    public void cancelDelete(String name) {
+        list().askToDelete(data.unique(name));
+        assertTrue(list().deleteConfirmationShown(), "Confirmation prompt");
+        list().cancelDelete();
+    }
+
+    @When("I click Delete for Admin plant {string} and confirm")
+    public void confirmDelete(String name) {
+        list().askToDelete(data.unique(name));
+        assertTrue(list().deleteConfirmationShown(), "Confirmation prompt");
+        list().confirmDelete();
+    }
+
+    @Then("Admin plant {string} should still be listed and no message shown")
+    public void verifyStillListed(String name) {
+        assertEquals(List.of(data.unique(name)), list().plantNames());
+        assertFalse(list().alertShown(), "No message expected");
+        assertFalse(json(data.plants().getById(data.plantId(name))).getMap("data").isEmpty());
+    }
 }
