@@ -192,3 +192,33 @@ Feature: Admin Plant Management API
     Then the admin plant API should respond 400 with message "Validation failed"
     And the admin plant API errors should be exactly:
       | price | Price must be greater than 0 |
+
+  @PL-API-012
+  Scenario: Search plants and filter by category together
+    Given the M2 seed plants exist
+    When I list admin plants via API with:
+      | search | m2-ROSE |
+    Then the admin plant API should list in order:
+      | M2-Rose_Red   |
+      | M2-Roses Pink |
+    And searching admin plants via API for the character "_" should match it literally and include only "M2-Rose_Red"
+    And searching admin plants via API for the character "%" should match it literally and include only ""
+    When I list admin plants via API with:
+      | search   | M2-     |
+      | category | Outdoor |
+    Then the admin plant API should list in order:
+      | M2-Basil Sweet |
+      | M2-Mint        |
+      | M2-Orchid      |
+      | M2-Rose_Red    |
+      | M2-Roses Pink  |
+    When I list admin plants via API with:
+      | search   | M2-   |
+      | category | Herbs |
+    Then the admin plant API should list in order:
+      | M2-Basil Sweet |
+      | M2-Mint        |
+    When I list admin plants via API with:
+      | search   | M2-Orchid |
+      | category | Herbs     |
+    Then the admin plant API list should be empty

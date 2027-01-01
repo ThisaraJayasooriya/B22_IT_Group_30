@@ -255,4 +255,22 @@ public class PlantApiSteps {
         Response seeds = data.plants().list(Map.of("search", data.unique("M2-")));
         assertEquals(count, json(seeds).getInt("data.totalElements"), seeds.asString());
     }
+
+    @Then("the admin plant API should list in order:")
+    public void verifyNamesInOrder(List<String> names) {
+        verifyStatusAndMessage(200, "Plants retrieved successfully");
+        assertEquals(names.stream().map(data::unique).toList(), json(response).getList("data.content.name"));
+        assertEquals(names.size(), json(response).getInt("data.totalElements"), "totalElements");
+    }
+
+    /** Other plants may contain the character too, so check every match and then only this scenario's seeds. */
+    @Then("searching admin plants via API for the character {string} should match it literally and include only {string}")
+    public void verifyLiteralSearch(String character, String seedName) {
+        response = data.plants().list(Map.of("search", character, "size", 100));
+        verifyStatusAndMessage(200, "Plants retrieved successfully");
+        List<String> names = json(response).getList("data.content.name");
+        assertTrue(names.stream().allMatch(name -> name.contains(character)), "Not a literal match: " + names);
+        assertEquals(seedName.isEmpty() ? List.of() : List.of(data.unique(seedName)),
+                names.stream().filter(name -> name.startsWith(data.unique("M2-"))).toList());
+    }
 }
