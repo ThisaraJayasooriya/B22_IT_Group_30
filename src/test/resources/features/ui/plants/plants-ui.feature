@@ -103,3 +103,18 @@ Feature: Admin Plant Management pages
       | 2    | 11    | 20   | 10    | Showing 11–20 of 23 plants  |
       | 3    | 21    | 23   | 3     | Showing 21–23 of 23 plants  |
     And going back with "Previous" should show the same plants as page 2
+
+  @PL-UI-006 @regression @BUG-PL-003
+  Scenario: Show the "Low" badge only when quantity is below 5
+    Given the M2 seed plants exist
+    When I open the Admin plant list
+    And I search the Admin plant list for "M2-"
+    Then the Admin plant Low badges should be:
+      | M2-Orchid      | 0  | shown  |
+      | M2-Cactus Mini | 1  | shown  |
+      | M2-Roses Pink  | 3  | shown  |
+      | M2-Fern Sword  | 4  | shown  |
+      | M2-Mint        | 5  | hidden |
+      | M2-Rose_Red    | 12 | hidden |
+      | M2-Basil Sweet | 25 | hidden |
+      | M2-Aloe Gel    | 40 | hidden |

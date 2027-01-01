@@ -161,4 +161,13 @@ public class PlantUiSteps {
     private String pagingPlant(String number) {
         return data.unique("M2-Page %02d".formatted(Integer.parseInt(number)));
     }
+
+    @Then("the Admin plant Low badges should be:")
+    public void verifyLowBadges(List<List<String>> plants) {
+        assertAll(plants.stream().map(expected -> {
+            PlantRow row = list().plant(data.unique(expected.get(0)));
+            return () -> assertEquals(expected.subList(1, 3), List.of(row.quantity(), badge(row)),
+                    "Quantity and Low badge of " + expected.get(0));
+        }));
+    }
 }
