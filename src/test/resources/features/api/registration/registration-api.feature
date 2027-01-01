@@ -43,3 +43,11 @@ Feature: Client Registration API (Member 6)
     Then the API response status should be 409
     And the API response success should be false and message should be "Validation failed"
     And the API validation error for field "username" should be "Username is already taken"
+
+  @API-M6-007
+  Scenario: Verify registration with a duplicate email
+    Given a client account is already registered via API for duplicate checks
+    When I send a registration API request reusing the existing email with a new username
+    Then the API response status should be 409
+    And the API response success should be false and message should be "Validation failed"
+    And the API validation error for field "email" should be "Email is already registered"
