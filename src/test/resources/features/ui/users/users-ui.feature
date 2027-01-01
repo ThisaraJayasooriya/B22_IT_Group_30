@@ -16,3 +16,10 @@ Feature: Admin User Management UI
     When I open the Admin User Management page
     Then the active client should show a green "Active" badge with a "Deactivate" button
     And the inactive client should show a grey "Inactive" badge with an "Activate" button
+
+  @M4-UI-03
+  Scenario: Search by partial username case-insensitive
+    Given I am logged in as an admin
+    When I open the Admin User Management page
+    And I search the user management table for "USE"
+    Then all visible user rows should match "USE" in username or email
