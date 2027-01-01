@@ -72,3 +72,12 @@ Feature: Admin Categories UI
     When I click Delete on the unused category and confirm the deletion
     Then the categories page should display alert "Category deleted successfully"
     And the unused category should be removed from the list
+
+  @TC-M1-UI-10
+  Scenario: Search categories by partial case-insensitive name and verify empty state
+    Given I am logged in as an admin
+    And a single unused main category exists with unique prefix "Fer"
+    When I search for the category using an uppercase partial name on the Categories page
+    Then the matching category should appear in the filtered list
+    When I search for "NonExistentXYZ" on the Categories page
+    Then the Categories table should display empty state "No category found"

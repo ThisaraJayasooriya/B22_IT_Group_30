@@ -140,6 +140,33 @@ public class CategoryUiSteps {
                 "Expected category '" + firstParentName + "' to be removed after confirming delete");
     }
 
+    @When("I search for the category using an uppercase partial name on the Categories page")
+    public void searchUsingUppercasePartialName() {
+        categories().open();
+        String partial = firstParentName.substring(0, Math.min(5, firstParentName.length())).toUpperCase();
+        categories().search(partial);
+    }
+
+    @Then("the matching category should appear in the filtered list")
+    public void verifyMatchingCategoryInFilteredList() {
+        assertTrue(categories().hasCategoryNamed(firstParentName),
+                "Expected category '" + firstParentName + "' in search results");
+    }
+
+    @When("I search for {string} on the Categories page")
+    public void searchExactTermOnCategoriesPage(String term) {
+        if (!"/admin/categories".equals(categories().currentPath())) {
+            categories().open();
+        }
+        categories().search(term);
+    }
+
+    @Then("the Categories table should display empty state {string}")
+    public void verifyEmptyStateMessage(String expectedMessage) {
+        assertTrue(categories().isEmptyStateVisible());
+        assertEquals(expectedMessage, categories().emptyStateText());
+    }
+
     @When("I navigate to the Edit Category page for non-existent ID {long}")
     public void openEditNonExistentId(long id) {
         form().openEditNonExistent(id);
