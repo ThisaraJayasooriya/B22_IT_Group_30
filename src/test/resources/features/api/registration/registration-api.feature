@@ -58,3 +58,12 @@ Feature: Client Registration API (Member 6)
     Then the API response status should be 400
     And the API response success should be false and message should be "Validation failed"
     And the API validation error for field "confirmPassword" should be "Passwords do not match"
+
+  @regression @API-M6-016 @BUG-M6-002
+  Scenario: Verify newly API-registered client account can log in via API
+    When I send a registration API request with fullName "QA Reg Login Client", email "reglogin<unique>@example.com", username "reglogin<unique>", password "TestPass@123", confirmPassword "TestPass@123"
+    Then the API response status should be 201
+    When I log in via the client login API using the newly registered credentials
+    Then the API response status should be 200
+    And the API response success should be true and message should be "Login successful"
+    And the API response should contain a non-empty auth token
