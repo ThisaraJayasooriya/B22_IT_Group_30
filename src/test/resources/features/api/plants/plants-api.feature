@@ -64,3 +64,9 @@ Feature: Admin Plant Management API
     Then admin plant "QA Sold Plant" should still exist with quantity 6
     When I delete admin plant "QA Sold Plant" via API
     Then the admin plant API should respond 200 with message "Plant deleted successfully"
+
+  @PL-API-006
+  Scenario: Use a non-existent plant ID on the Admin plant endpoints
+    Given admin plant ID 999999 does not exist
+    Then GET, PUT and DELETE for admin plant ID 999999 should each respond 404 with "Plant not found" and no data
+    And no admin plant named "QA Ghost Plant" should exist

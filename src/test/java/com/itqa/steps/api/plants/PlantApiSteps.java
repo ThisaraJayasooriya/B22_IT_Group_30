@@ -179,4 +179,25 @@ public class PlantApiSteps {
         assertEquals(200, saved.statusCode(), saved.asString());
         assertEquals(quantity, json(saved).getInt("data.quantity"));
     }
+
+    @Given("admin plant ID {long} does not exist")
+    public void plantIdIsMissing(long id) {
+        assertEquals(404, data.plants().getById(id).statusCode(), "Precondition: plant " + id + " must not exist");
+    }
+
+    @Then("GET, PUT and DELETE for admin plant ID {long} should each respond {int} with {string} and no data")
+    public void verifyMissingPlant(long id, int status, String message) {
+        PlantApi plants = data.plants();
+        var body = plantBody(data.unique("QA Ghost Plant"), data.categoryId("Herbs"), new BigDecimal("20.00"), 3);
+        for (Response result : List.of(plants.getById(id), plants.update(id, body), plants.delete(id))) {
+            response = result;
+            verifyStatusAndMessage(status, message);
+            verifyNoData();
+        }
+    }
+
+    @Then("no admin plant named {string} should exist")
+    public void verifyPlantMissing(String name) {
+        assertFalse(data.wasSaved(data.unique(name)), name + " was created");
+    }
 }
