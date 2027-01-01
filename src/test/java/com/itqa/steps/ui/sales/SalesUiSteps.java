@@ -95,4 +95,28 @@ public class SalesUiSteps {
         assertTrue(plants.contains(data.plant(shown).name()), plants.toString());
         assertFalse(plants.contains(data.plant(hidden).name()), plants.toString());
     }
+
+    private LocalDate soldDay(String label) {
+        return SalesTestData.storeTime(String.valueOf(data.recorded(label).get("soldDate"))).toLocalDate();
+    }
+
+    @When("I filter the sales list from {int} to {int} days after the sale of {string}")
+    public void filterRelativeToSale(int from, int to, String label) {
+        LocalDate day = soldDay(label);
+        sales().filterBySoldDate(day.plusDays(from).toString(), day.plusDays(to).toString());
+    }
+
+    @Then("the sale of {string} is shown and every sale is from the same day")
+    public void verifySameDay(String label) {
+        row(label);
+        assertTrue(sales().rows().stream().allMatch(
+                row -> SalesTestData.storeTime(row.soldAtUtc()).toLocalDate().equals(soldDay(label))));
+    }
+
+    @Then("the sale of {string} is not shown")
+    public void verifyNotShown(String label) {
+        long id = SalesTestData.id(data.recorded(label));
+        assertTrue(sales().rows().stream().noneMatch(row -> row.id() == id));
+        assertFalse(sales().hasAlert(), sales().alertText());
+    }
 }

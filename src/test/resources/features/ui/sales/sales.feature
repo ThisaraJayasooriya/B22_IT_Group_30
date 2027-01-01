@@ -34,3 +34,15 @@ Feature: Admin sales pages
     And I search the sales list for the client username in mixed case
     Then only sales matching the client username are shown
     And the sales list shows "Aloe Vera" but not "Snake Plant"
+
+  @M03-UI-003
+  Scenario: Filter sales by sold date
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 20
+    And the admin has sold 1 of "Snake Plant"
+    When I open the sales list
+    And I filter the sales list from 0 to 0 days after the sale of "Snake Plant"
+    Then the sale of "Snake Plant" is shown and every sale is from the same day
+    When I filter the sales list from -1 to -1 days after the sale of "Snake Plant"
+    Then the sale of "Snake Plant" is not shown
+    When I filter the sales list from 1 to 1 days after the sale of "Snake Plant"
+    Then the sale of "Snake Plant" is not shown
