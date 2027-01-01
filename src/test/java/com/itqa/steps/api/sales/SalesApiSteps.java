@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class SalesApiSteps {
     private final SalesTestData data;
     private int salesBefore;
+    private long deletedSaleId;
 
     public SalesApiSteps(SalesTestData data) { this.data = data; }
 
@@ -87,5 +88,16 @@ public class SalesApiSteps {
         assertEquals(200, response.statusCode(), response.asString());
         List<Number> ids = response.jsonPath().getList("data.id");
         assertTrue(ids.stream().noneMatch(id -> id.longValue() == data.plant(label).id()));
+    }
+
+    @When("I delete the recorded sale of {string}")
+    public void deleteRecordedSale(String label) {
+        deletedSaleId = SalesTestData.id(data.recorded(label));
+        data.lastResponse(data.sales().delete(deletedSaleId));
+    }
+
+    @Then("the deleted sale of {string} is no longer listed")
+    public void verifySaleAbsent(String label) {
+        assertTrue(data.salesOf(label).stream().noneMatch(sale -> SalesTestData.id(sale) == deletedSaleId));
     }
 }

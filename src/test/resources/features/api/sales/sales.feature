@@ -61,3 +61,13 @@ Feature: Admin sales API
     And the created sale of "Peace Lily" has quantity 1, unit price "15.00" and total "15.00" for the admin
     And the remaining stock of "Peace Lily" is 0
     And "Peace Lily" is not offered among the in-stock plants
+
+  @M03-API-008
+  Scenario: Delete an admin sale and restore the stock
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 20
+    And the admin has sold 2 of "Snake Plant"
+    And the remaining stock of "Snake Plant" is 18
+    When I delete the recorded sale of "Snake Plant"
+    Then the sales API responds with status 200, success true and message "Sale deleted successfully"
+    And the deleted sale of "Snake Plant" is no longer listed
+    And the remaining stock of "Snake Plant" is 20
