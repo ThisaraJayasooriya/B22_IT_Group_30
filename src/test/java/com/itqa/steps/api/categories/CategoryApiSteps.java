@@ -67,6 +67,17 @@ public class CategoryApiSteps {
         response = data.categoryApi().update(mainCategoryId, mainCategoryName, mainCategoryId);
     }
 
+    @Given("a second existing main category with unique prefix {string}")
+    public void secondExistingMainCategory(String prefix) {
+        String name = data.uniqueCategoryName(prefix);
+        secondMainCategoryId = data.createMainCategory(name);
+    }
+
+    @When("I update the main category via API setting its parentId to the second main category")
+    public void updateMainCategoryUnderSecondMain() {
+        response = data.categoryApi().update(mainCategoryId, mainCategoryName, secondMainCategoryId);
+    }
+
     @When("I submit a lowercase duplicate of the existing main category via API")
     public void submitLowercaseDuplicateMainCategory() {
         response = data.categoryApi().create(mainCategoryName.toLowerCase(), null);

@@ -69,3 +69,14 @@ Feature: Admin Categories API
     Then the category API response status should be 400
     And the category API response should indicate failure with message "Validation failed"
     And the category API field error for "parentId" should be "A category cannot be its own parent"
+
+  @TC-M1-API-09
+  Scenario: Prevent moving a main category with sub-categories under another category
+    Given I am authenticated as an admin via API
+    And an existing main category with unique prefix "Ind"
+    And an existing sub-category with unique prefix "Frn" under the main category
+    And a second existing main category with unique prefix "Out"
+    When I update the main category via API setting its parentId to the second main category
+    Then the category API response status should be 400
+    And the category API response should indicate failure with message "Validation failed"
+    And the category API field error for "parentId" should be "A category with sub-categories cannot be moved under another category"
