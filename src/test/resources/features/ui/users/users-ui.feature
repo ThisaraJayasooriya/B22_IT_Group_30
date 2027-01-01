@@ -37,3 +37,16 @@ Feature: Admin User Management UI
     When I open the Admin User Management page
     And I search the user management table for "zzzzzz"
     Then the user management empty message should be "No users found"
+
+  @M4-UI-06
+  Scenario: Filter users by status
+    Given at least one active and one inactive client exist for UI testing
+    And I am logged in as an admin
+    When I open the Admin User Management page
+    Then the default user status filter should be "ALL"
+    When I select the user status filter "INACTIVE"
+    Then all visible user rows should display status badge "Inactive"
+    When I select the user status filter "ACTIVE"
+    Then all visible user rows should display status badge "Active"
+    When I select the user status filter "ALL"
+    Then the user management table should contain both "Active" and "Inactive" rows
