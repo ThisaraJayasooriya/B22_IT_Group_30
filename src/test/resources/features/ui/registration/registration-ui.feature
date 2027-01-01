@@ -13,3 +13,9 @@ Feature: Client Registration UI (Member 6)
     Given I open the client registration page as a guest
     When I submit the registration form with fullName "A", email "m6ui02<unique>@example.com", username "m6ui02<unique>", password "Green123A", confirmPassword "Green123A"
     Then I should remain on the registration page and see error "Full name must be between 2 and 50 characters" for field "fullName"
+
+  @UI-M6-003
+  Scenario: Reject empty email
+    Given I open the client registration page as a guest
+    When I submit the registration form with fullName "Green Garden Client", email "", username "m6ui03<unique>", password "Green123A", confirmPassword "Green123A"
+    Then I should remain on the registration page and see error "Email is required" for field "email"
