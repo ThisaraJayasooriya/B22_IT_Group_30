@@ -52,4 +52,16 @@ public class SalesApiSteps {
         assertEquals(1, sales.size());
         assertEquals(data.lastResponse().jsonPath().getLong("data.id"), SalesTestData.id(sales.get(0)));
     }
+
+    @When("I submit an admin sale of {int} without a plant")
+    public void submitWithoutPlant(int quantity) { submit(Map.of("quantity", quantity)); }
+
+    @Then("the sale field {string} has the error {string}")
+    public void verifyFieldError(String field, String message) {
+        assertEquals(message, data.lastResponse().jsonPath().getString("errors." + field),
+                data.lastResponse().asString());
+    }
+
+    @Then("the number of sales is unchanged")
+    public void verifyNoNewSale() { assertEquals(salesBefore, data.totalSales()); }
 }

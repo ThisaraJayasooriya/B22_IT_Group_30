@@ -9,3 +9,12 @@ Feature: Admin sales API
     And the created sale of "Snake Plant" has quantity 2, unit price "12.50" and total "25.00" for the admin
     And the remaining stock of "Snake Plant" is 18
     And exactly one new sale of "Snake Plant" is listed
+
+  @M03-API-002
+  Scenario: Reject a sale without a plant
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 20
+    When I submit an admin sale of 2 without a plant
+    Then the sales API responds with status 400, success false and message "Validation failed"
+    And the sale field "plantId" has the error "Plant is required"
+    And the number of sales is unchanged
+    And the remaining stock of "Snake Plant" is 20
