@@ -30,3 +30,11 @@ Feature: Admin User Management API
     When I list client users sorted by "username" in direction "asc"
     Then the user management API status should be 200
     And the returned clients should be ordered by username ascending
+
+  @M4-API-08
+  Scenario: Reject invalid sortBy value
+    Given I am authenticated for user management as an admin
+    When I list client users sorted by "password" in direction "asc"
+    Then the user management API status should be 400
+    And the user management API response should indicate success false
+    And the user management API message should start with "Invalid sortBy value. Allowed:"
