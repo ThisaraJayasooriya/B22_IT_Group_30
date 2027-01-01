@@ -8,3 +8,11 @@ Feature: Admin User Management UI
     Then the user management table should show columns "Username, Full Name, Email, Registered Date, Status, Action"
     And the user management table should show at most 10 client rows excluding admin
     And the default user management sort should be "registeredDate" "descending"
+
+  @M4-UI-02
+  Scenario: Status badges and available action match user status
+    Given at least one active and one inactive client exist for UI testing
+    And I am logged in as an admin
+    When I open the Admin User Management page
+    Then the active client should show a green "Active" badge with a "Deactivate" button
+    And the inactive client should show a grey "Inactive" badge with an "Activate" button
