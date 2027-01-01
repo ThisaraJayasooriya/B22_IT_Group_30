@@ -144,3 +144,15 @@ Feature: Admin Plant Management pages
       | "   "                        | Plant name is required                         |
       | "AB"                         | Plant name must be between 3 and 25 characters |
       | "ABCDEFGHIJKLMNOPQRSTUVWXYZ" | Plant name must be between 3 and 25 characters |
+
+  @PL-UI-009
+  Scenario: Validate the price on the Add Plant page
+    When I open the Add Plant page
+    And I fill the plant form with "QA Price UI", "Herbs", "" and "3"
+    Then saving the plant form with these "Price" values should show:
+      | value    | message                                 |
+      | ""       | Price is required                       |
+      | "-1"     | Price must be greater than 0            |
+      | "10001"  | Price cannot exceed 10000.00            |
+      | "99.999" | Price can have at most 2 decimal places |
+    And no admin plant named "QA Price UI" should exist
