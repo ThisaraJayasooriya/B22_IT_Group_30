@@ -81,3 +81,19 @@ Feature: Admin User Management UI
     When I confirm deactivation in the dialog
     Then the user management alert should be "User deactivated successfully."
     And the default client row should show status "Inactive" with a "Activate" button
+
+  @M4-UI-10 @regression @BUG-001
+  Scenario Outline: Dismissing deactivate user dialog must not deactivate the client
+    Given the default client is active for UI deactivation testing
+    And I am logged in as an admin
+    When I open the Admin User Management page
+    And I search the user management table for "user"
+    And I click Deactivate for the default client
+    And I dismiss the deactivation dialog using "<dismissMethod>"
+    Then no deactivate API call should be sent and the default client should remain Active
+
+    Examples:
+      | dismissMethod |
+      | Cancel        |
+      | Close         |
+      | Escape        |
