@@ -8,3 +8,10 @@ Feature: Admin User Management API
     Then the user management API status should be 200
     And the user management API response should indicate success true
     And the returned user page should be page 1 with size 10 containing only clients sorted by registeredDate desc
+
+  @M4-API-05
+  Scenario: Search users by partial upper-case text
+    Given I am authenticated for user management as an admin
+    When I search client users by "USER"
+    Then the user management API status should be 200
+    And every returned client should match "USER" in username or email and include the default client
