@@ -127,4 +127,38 @@ public class PlantUiSteps {
     public void filter(String category) {
         list().filterByCategory(category);
     }
+
+    /** Every page is read before anything is checked, so one wrong page does not hide the others. */
+    @Then("the controlled Admin plant pages should be:")
+    public void verifyPages(DataTable table) {
+        List<Executable> checks = new ArrayList<>();
+        List<String> reached = new ArrayList<>();
+        for (Map<String, String> expected : table.asMaps()) {
+            String page = expected.get("page");
+            if (!page.equals("1")) list().goTo(page);
+            List<String> names = list().plantNames();
+            String summary = list().summary();
+            reached.addAll(names);
+            checks.add(() -> assertEquals(Integer.parseInt(expected.get("count")), names.size(), "Plants on page " + page));
+            checks.add(() -> assertEquals(pagingPlant(expected.get("first")), names.get(0), "First on page " + page));
+            checks.add(() -> assertEquals(pagingPlant(expected.get("last")), names.get(names.size() - 1), "Last on page " + page));
+            checks.add(() -> assertEquals(expected.get("summary"), summary, "Summary of page " + page));
+        }
+        List<String> all = IntStream.rangeClosed(1, 23).mapToObj(n -> pagingPlant(String.valueOf(n))).toList();
+        checks.add(() -> assertEquals(all, reached, "Every plant exactly once"));
+        assertAll(checks);
+    }
+
+    @Then("going back with {string} should show the same plants as page {int}")
+    public void verifyPreviousPage(String control, int page) {
+        list().goTo(control);
+        List<String> afterPrevious = list().plantNames();
+        list().goTo("1");
+        list().goTo(String.valueOf(page));
+        assertEquals(list().plantNames(), afterPrevious);
+    }
+
+    private String pagingPlant(String number) {
+        return data.unique("M2-Page %02d".formatted(Integer.parseInt(number)));
+    }
 }

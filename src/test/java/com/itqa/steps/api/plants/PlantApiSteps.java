@@ -331,4 +331,14 @@ public class PlantApiSteps {
     public void verifyStockInOrder(List<List<String>> plants) {
         assertColumns(plants, "quantity", "lowStock");
     }
+
+    @Given("{int} controlled paging plants exist")
+    public void pagingPlantsExist(int count) {
+        IntStream.rangeClosed(1, count).forEach(number ->
+                data.createPlant(pagingPlant(number), "Herbs", "10.00", 10));
+    }
+
+    private static String pagingPlant(int number) {
+        return "M2-Page %02d".formatted(number);
+    }
 }

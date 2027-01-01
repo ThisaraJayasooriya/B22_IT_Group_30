@@ -91,3 +91,15 @@ Feature: Admin Plant Management pages
     When I filter the Admin plant list by category "All"
     And I clear the Admin plant list search
     Then the full Admin plant list should be shown
+
+  @PL-UI-005 @regression @BUG-PL-002
+  Scenario: Navigate between pages of the plant list without losing a plant
+    Given 23 controlled paging plants exist
+    When I open the Admin plant list
+    And I search the Admin plant list for "M2-Page"
+    Then the controlled Admin plant pages should be:
+      | page | first | last | count | summary                     |
+      | 1    | 1     | 10   | 10    | Showing 1–10 of 23 plants   |
+      | 2    | 11    | 20   | 10    | Showing 11–20 of 23 plants  |
+      | 3    | 21    | 23   | 3     | Showing 21–23 of 23 plants  |
+    And going back with "Previous" should show the same plants as page 2
