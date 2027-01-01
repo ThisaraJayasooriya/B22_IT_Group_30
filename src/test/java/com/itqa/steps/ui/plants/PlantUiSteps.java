@@ -122,4 +122,9 @@ public class PlantUiSteps {
         assertTrue(summary.endsWith(" of " + total + " plants"), "Expected all " + total + " plants: " + summary);
         assertEquals(Math.min(10, total), list().plantNames().size());
     }
+
+    @When("I filter the Admin plant list by category {string}")
+    public void filter(String category) {
+        list().filterByCategory(category);
+    }
 }

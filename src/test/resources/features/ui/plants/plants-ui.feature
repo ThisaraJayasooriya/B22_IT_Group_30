@@ -69,3 +69,25 @@ Feature: Admin Plant Management pages
     Then the Admin plant list should be empty with "No plants found"
     When I clear the Admin plant list search
     Then the full Admin plant list should be shown
+
+  @PL-UI-004
+  Scenario: Filter plants by main and sub-category with search
+    Given the M2 seed plants exist
+    When I open the Admin plant list
+    And I search the Admin plant list for "M2-"
+    And I filter the Admin plant list by category "All Outdoor"
+    Then the Admin plant list should show in order:
+      | M2-Basil Sweet |
+      | M2-Mint        |
+      | M2-Orchid      |
+      | M2-Rose_Red    |
+      | M2-Roses Pink  |
+    When I filter the Admin plant list by category "Herbs"
+    Then the Admin plant list should show in order:
+      | M2-Basil Sweet |
+      | M2-Mint        |
+    When I search the Admin plant list for "M2-Orchid"
+    Then the Admin plant list should be empty with "No plants found"
+    When I filter the Admin plant list by category "All"
+    And I clear the Admin plant list search
+    Then the full Admin plant list should be shown
