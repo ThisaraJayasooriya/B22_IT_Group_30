@@ -15,6 +15,7 @@ public class SalesApiSteps {
     private long deletedSaleId;
     private List<Map<String, Object>> rows;
     private final List<Response> pages = new ArrayList<>();
+    private final Map<String, Response> leapDayResponses = new LinkedHashMap<>();
 
     public SalesApiSteps(SalesTestData data) { this.data = data; }
 
@@ -190,5 +191,31 @@ public class SalesApiSteps {
         assertEquals(expected.stream().map(SalesTestData::id).toList(),
                 actual.stream().map(SalesTestData::id).toList());
         assertEquals(actual.size(), ids(actual).size(), "Duplicate sale IDs across pages");
+    }
+
+    @When("I filter the sales by each date range in {string}")
+    public void filterByDateRanges(String resource) throws java.io.IOException {
+        try (var stream = getClass().getResourceAsStream("/data/" + resource)) {
+            assertNotNull(stream, "Missing test data " + resource);
+            String csv = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            csv.lines().skip(1).filter(line -> !line.isBlank()).forEach(line -> {
+                String[] range = line.split(",", -1);
+                Map<String, Object> query = new LinkedHashMap<>();
+                if (!range[0].isBlank()) query.put("soldFrom", range[0].trim());
+                if (!range[1].isBlank()) query.put("soldTo", range[1].trim());
+                leapDayResponses.put(query.toString(), data.sales().list(query));
+            });
+        }
+    }
+
+    @Then("every date range is accepted with status 200")
+    public void verifyDateRangesAccepted() {
+        assertFalse(leapDayResponses.isEmpty());
+        assertAll(leapDayResponses.entrySet().stream().map(entry -> () -> {
+            Response response = entry.getValue();
+            assertEquals(200, response.statusCode(), entry.getKey() + " -> " + response.asString());
+            assertTrue(response.jsonPath().getBoolean("success"));
+            assertEquals("Sales retrieved successfully", response.jsonPath().getString("message"));
+        }));
     }
 }

@@ -109,3 +109,9 @@ Feature: Admin sales API
     When I request pages 1 and 2 of the "Snake Plant" sales sorted by total price ascending
     Then the pages hold 10 and 2 of 12 sales
     And the sales are ordered by total price and then ID without duplicates
+
+  # Additional regression case: BUG-M3-001 had no API test case of its own.
+  @regression @M03-API-016 @BUG-M3-001
+  Scenario: Accept leap days in the sold date filters
+    When I filter the sales by each date range in "sales-date-ranges.csv"
+    Then every date range is accepted with status 200
