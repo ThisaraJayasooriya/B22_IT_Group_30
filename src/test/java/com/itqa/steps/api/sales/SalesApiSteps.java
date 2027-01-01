@@ -100,4 +100,12 @@ public class SalesApiSteps {
     public void verifySaleAbsent(String label) {
         assertTrue(data.salesOf(label).stream().noneMatch(sale -> SalesTestData.id(sale) == deletedSaleId));
     }
+
+    @When("I delete the nonexistent sale {int}")
+    public void deleteNonexistentSale(int id) {
+        assertTrue(data.allSales(Map.of()).stream().noneMatch(sale -> SalesTestData.id(sale) == id),
+                "Precondition: sale " + id + " must not exist");
+        salesBefore = data.totalSales();
+        data.lastResponse(data.sales().delete(id));
+    }
 }

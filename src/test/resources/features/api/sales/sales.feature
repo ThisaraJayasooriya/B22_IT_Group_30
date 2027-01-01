@@ -71,3 +71,11 @@ Feature: Admin sales API
     Then the sales API responds with status 200, success true and message "Sale deleted successfully"
     And the deleted sale of "Snake Plant" is no longer listed
     And the remaining stock of "Snake Plant" is 20
+
+  @M03-API-009
+  Scenario: Reject deletion of a nonexistent sale
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 20
+    When I delete the nonexistent sale 999999
+    Then the sales API responds with status 404, success false and message "Sale not found"
+    And the number of sales is unchanged
+    And the remaining stock of "Snake Plant" is 20
