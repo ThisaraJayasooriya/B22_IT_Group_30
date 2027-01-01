@@ -232,6 +232,18 @@ public class CategoryUiSteps {
         }
     }
 
+    @When("I search for the unique category so exactly 1 record is returned")
+    public void searchUniqueCategoryForSingleResult() {
+        categories().open();
+        categories().search(firstParentName);
+    }
+
+    @Then("the Categories table footer summary should display {string}")
+    public void verifyCategoriesFooterSummary(String expectedSummary) {
+        assertEquals(expectedSummary, categories().summaryText(),
+                "Expected footer summary '" + expectedSummary + "' but got: " + categories().summaryText());
+    }
+
     @When("I click Reset on the Categories page")
     public void clickResetOnCategoriesPage() {
         categories().clickReset();

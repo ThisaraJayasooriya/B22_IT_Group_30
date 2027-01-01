@@ -101,3 +101,10 @@ Feature: Admin Categories UI
     When I search for "zzznomatch" on the Categories page
     And I click Reset on the Categories page
     Then the Categories search input field should be empty
+
+  @regression @TC-M1-UI-18 @BUG-003
+  Scenario: Verify Category List summary line displays "Showing 1 of 1 categories" for 1 record
+    Given I am logged in as an admin
+    And a single unused main category exists with unique prefix "Uni"
+    When I search for the unique category so exactly 1 record is returned
+    Then the Categories table footer summary should display "Showing 1 of 1 categories"
