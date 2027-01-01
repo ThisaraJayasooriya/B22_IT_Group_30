@@ -304,3 +304,28 @@ Feature: Admin Plant Management API
       | size      | 0     | Size must be between 1 and 100                       |
       | sortBy    | color | Invalid sortBy value. Allowed: name, price, quantity |
       | sortDir   | up    | Invalid sortDir value. Allowed: asc, desc            |
+
+  @PL-API-015
+  Scenario: Verify the lowStock flag around the threshold of 5
+    Given the M2 seed plants exist
+    When I list admin plants via API with:
+      | search  | M2-      |
+      | sortBy  | quantity |
+      | sortDir | asc      |
+    Then the admin plant API should list this stock in order:
+      | M2-Orchid      | 0  | true  |
+      | M2-Cactus Mini | 1  | true  |
+      | M2-Roses Pink  | 3  | true  |
+      | M2-Fern Sword  | 4  | true  |
+      | M2-Mint        | 5  | false |
+      | M2-Rose_Red    | 12 | false |
+      | M2-Basil Sweet | 25 | false |
+      | M2-Aloe Gel    | 40 | false |
+    When I update admin plant "M2-Mint" via API to name "M2-Mint", category "Herbs", price 95.5 and quantity 4
+    Then the returned admin plant should be:
+      | name    | category | parentCategory | price | quantity | lowStock |
+      | M2-Mint | Herbs    | Outdoor        | 95.50 | 4        | true     |
+    When I update admin plant "M2-Mint" via API to name "M2-Mint", category "Herbs", price 95.5 and quantity 5
+    Then the returned admin plant should be:
+      | name    | category | parentCategory | price | quantity | lowStock |
+      | M2-Mint | Herbs    | Outdoor        | 95.50 | 5        | false    |

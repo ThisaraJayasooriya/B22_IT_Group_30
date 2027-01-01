@@ -326,4 +326,9 @@ public class PlantApiSteps {
         }
         assertAll(checks);
     }
+
+    @Then("the admin plant API should list this stock in order:")
+    public void verifyStockInOrder(List<List<String>> plants) {
+        assertColumns(plants, "quantity", "lowStock");
+    }
 }
