@@ -244,6 +244,21 @@ public class CategoryUiSteps {
                 "Expected footer summary '" + expectedSummary + "' but got: " + categories().summaryText());
     }
 
+    @When("I delete the unused main category from the Categories page without reloading")
+    public void deleteUnusedMainCategoryWithoutReload() {
+        categories().open();
+        categories().search(firstParentName);
+        categories().clickDeleteAndConfirm(firstParentName);
+        data.untrackCategory(firstParentId);
+    }
+
+    @Then("the deleted main category should be removed from the Parent category filter dropdown")
+    public void verifyDeletedMainRemovedFromParentFilter() {
+        List<String> options = categories().parentFilterOptions();
+        assertFalse(options.contains(firstParentName),
+                "Expected deleted main category '" + firstParentName + "' to be removed from Parent filter dropdown, but found: " + options);
+    }
+
     @When("I click Reset on the Categories page")
     public void clickResetOnCategoriesPage() {
         categories().clickReset();

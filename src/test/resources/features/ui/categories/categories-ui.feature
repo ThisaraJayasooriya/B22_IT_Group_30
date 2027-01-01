@@ -108,3 +108,10 @@ Feature: Admin Categories UI
     And a single unused main category exists with unique prefix "Uni"
     When I search for the unique category so exactly 1 record is returned
     Then the Categories table footer summary should display "Showing 1 of 1 categories"
+
+  @regression @TC-M1-UI-19 @BUG-004
+  Scenario: Verify Category List Parent filter dropdown removes deleted main category without reload
+    Given I am logged in as an admin
+    And a single unused main category exists with unique prefix "Tmp"
+    When I delete the unused main category from the Categories page without reloading
+    Then the deleted main category should be removed from the Parent category filter dropdown
