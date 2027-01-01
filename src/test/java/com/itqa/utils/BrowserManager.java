@@ -19,7 +19,8 @@ public final class BrowserManager implements AutoCloseable {
             default -> throw new IllegalArgumentException("Unknown browser");
         };
         var options = new BrowserType.LaunchOptions()
-                .setHeadless(Boolean.parseBoolean(Config.get("headless")));
+                .setHeadless(Boolean.parseBoolean(Config.get("headless")))
+                .setSlowMo(Config.slowMoMs());
         String path = System.getProperty("browser.path");
         if (path != null) options.setExecutablePath(Path.of(path));
         browser = type.launch(options);

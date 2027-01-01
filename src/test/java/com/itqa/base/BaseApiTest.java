@@ -8,4 +8,11 @@ public abstract class BaseApiTest {
     protected RequestSpecification request() {
         return new RequestSpecBuilder().setBaseUri(Config.baseUrl()).build();
     }
+
+    protected RequestSpecification authenticatedRequest(String token) {
+        return new RequestSpecBuilder()
+                .setBaseUri(Config.baseUrl())
+                .addHeader("Authorization", "Bearer " + token)
+                .build();
+    }
 }
