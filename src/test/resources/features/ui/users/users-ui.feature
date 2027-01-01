@@ -23,3 +23,10 @@ Feature: Admin User Management UI
     When I open the Admin User Management page
     And I search the user management table for "USE"
     Then all visible user rows should match "USE" in username or email
+
+  @M4-UI-04
+  Scenario: Search by partial email
+    Given I am logged in as an admin
+    When I open the Admin User Management page
+    And I search the user management table for "QATRAINING"
+    Then all visible user rows should match "QATRAINING" in username or email
