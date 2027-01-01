@@ -36,3 +36,11 @@ Feature: Admin sales API
     And the sale field "quantity" has the error "Quantity must be a whole number"
     And the number of sales is unchanged
     And the remaining stock of "Snake Plant" is 20
+
+  @M03-API-005
+  Scenario: Reject a quantity above the stock
+    Given a sales test plant "Rubber Plant" priced "18.00" with stock 5
+    When I submit an admin sale of 6 of "Rubber Plant"
+    Then the sale is rejected with status 400 and error text "Only 5 items available in stock"
+    And the number of sales is unchanged
+    And the remaining stock of "Rubber Plant" is 5

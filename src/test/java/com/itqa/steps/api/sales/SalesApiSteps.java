@@ -69,4 +69,15 @@ public class SalesApiSteps {
     public void submitFractionalSale(double quantity, String label) {
         submit(Map.of("plantId", data.plant(label).id(), "quantity", quantity));
     }
+
+    /** The manual case accepts the text in either the field errors or the message. */
+    @Then("the sale is rejected with status {int} and error text {string}")
+    public void verifyRejection(int status, String text) {
+        Response response = data.lastResponse();
+        assertEquals(status, response.statusCode(), response.asString());
+        assertFalse(response.jsonPath().getBoolean("success"));
+        String quantityError = response.jsonPath().getString("errors.quantity");
+        assertTrue(text.equals(quantityError) || text.equals(response.jsonPath().getString("message")),
+                "Expected '" + text + "' but got " + response.asString());
+    }
 }
