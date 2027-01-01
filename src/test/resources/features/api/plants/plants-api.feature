@@ -38,3 +38,17 @@ Feature: Admin Plant Management API
       | name         | category | parentCategory | price  | quantity | lowStock |
       | QA UPDATE ME | Herbs    | Outdoor        | 275.50 | 2        | true     |
     And retrieving that admin plant by ID should return the same data
+
+  @PL-API-004
+  Scenario: Delete a plant that has no sales records
+    Given an admin plant "QA Delete Me" exists in "Herbs" with price "10.00" and quantity 2
+    When I delete admin plant "QA Delete Me" via API
+    Then the admin plant API should respond 200 with message "Plant deleted successfully"
+    And the admin plant API response should have no data
+    When I retrieve admin plant "QA Delete Me" via API
+    Then the admin plant API should respond 404 with message "Plant not found"
+    When I list admin plants via API with:
+      | search | QA Delete Me |
+    Then the admin plant API list should be empty
+    When I delete admin plant "QA Delete Me" via API
+    Then the admin plant API should respond 404 with message "Plant not found"

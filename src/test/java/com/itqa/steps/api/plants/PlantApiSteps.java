@@ -128,4 +128,35 @@ public class PlantApiSteps {
         response = data.plants().update(data.plantId(plant),
                 plantBody(data.unique(name), data.categoryId(category), jsonValue(price), jsonValue(quantity)));
     }
+
+    @When("I delete admin plant {string} via API")
+    public void deletePlant(String name) {
+        response = data.plants().delete(data.plantId(name));
+    }
+
+    @When("I retrieve admin plant {string} via API")
+    public void retrievePlant(String name) {
+        response = data.plants().getById(data.plantId(name));
+    }
+
+    @Then("the admin plant API response should have no data")
+    public void verifyNoData() {
+        assertFalse(json(response).getMap("").containsKey("data"), response.asString());
+    }
+
+    /** "search" values are made unique to the scenario; "category" is a category name. */
+    @When("I list admin plants via API with:")
+    public void listPlants(Map<String, String> parameters) {
+        Map<String, Object> query = new HashMap<>(parameters);
+        query.computeIfPresent("search", (key, value) -> data.unique((String) value));
+        if (query.containsKey("category")) query.put("categoryId", data.categoryId((String) query.remove("category")));
+        response = data.plants().list(query);
+    }
+
+    @Then("the admin plant API list should be empty")
+    public void verifyEmptyList() {
+        verifyStatusAndMessage(200, "Plants retrieved successfully");
+        assertEquals(List.of(), json(response).getList("data.content"));
+        assertEquals(0, json(response).getInt("data.totalElements"));
+    }
 }
