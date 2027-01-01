@@ -55,6 +55,41 @@ public class CategoryApiSteps {
         }
     }
 
+    @When("I create a main category via API with padded 3-char name {string}")
+    public void createMainCategoryWithPaddedName(String paddedName) {
+        String trimmed = paddedName.trim();
+        String toSend = paddedName;
+        if (data.findCategoryIdByExactName(trimmed) != null) {
+            trimmed = "Z" + (char) ('a' + (System.nanoTime() % 26)) + (char) ('a' + ((System.nanoTime() / 26) % 26));
+            toSend = "  " + trimmed + "  ";
+        }
+        lastCategoryName = trimmed;
+        response = data.categoryApi().create(toSend, null);
+        if (response.statusCode() == 201) {
+            data.trackCategory(response.jsonPath().getLong("data.id"));
+        }
+    }
+
+    @When("I create a main category via API with exact raw name {string}")
+    public void createMainCategoryWithRawName(String rawName) {
+        lastCategoryName = rawName.trim();
+        response = data.categoryApi().create(rawName, null);
+        if (response.statusCode() == 201) {
+            data.trackCategory(response.jsonPath().getLong("data.id"));
+        }
+    }
+
+    @Then("the category API response should indicate failure with message {string}")
+    public void verifyFailureMessage(String expectedMessage) {
+        assertEquals(false, response.jsonPath().getBoolean("success"));
+        assertEquals(expectedMessage, response.jsonPath().getString("message"));
+    }
+
+    @Then("the category API field error for {string} should be {string}")
+    public void verifyFieldError(String field, String expectedError) {
+        assertEquals(expectedError, response.jsonPath().getString("errors." + field));
+    }
+
     @Then("the created category data should have the submitted name and the main category parentId")
     public void verifyCreatedSubCategoryData() {
         assertNotNull(response.jsonPath().get("data.id"));

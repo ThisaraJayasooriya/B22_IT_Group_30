@@ -17,3 +17,11 @@ Feature: Admin Categories API
     Then the category API response status should be 201
     And the category API response should indicate success with message "Category created successfully"
     And the created category data should have the submitted name and the main category parentId
+
+  @TC-M1-API-03
+  Scenario: Trim leading/trailing spaces and validate 3-char lower boundary
+    Given I am authenticated as an admin via API
+    When I create a main category via API with padded 3-char name "  Ivy  "
+    Then the category API response status should be 201
+    And the category API response should indicate success with message "Category created successfully"
+    And the created category data should have the submitted name and null parentId
