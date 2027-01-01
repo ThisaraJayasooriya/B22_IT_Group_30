@@ -222,3 +222,47 @@ Feature: Admin Plant Management API
       | search   | M2-Orchid |
       | category | Herbs     |
     Then the admin plant API list should be empty
+
+  @PL-API-013
+  Scenario: Sort the Admin plant list by default, price ascending and name descending
+    Given the M2 seed plants exist
+    When I list admin plants via API with:
+      | search | M2- |
+    Then the admin plant API should list in order:
+      | M2-Aloe Gel    |
+      | M2-Basil Sweet |
+      | M2-Cactus Mini |
+      | M2-Fern Sword  |
+      | M2-Mint        |
+      | M2-Orchid      |
+      | M2-Rose_Red    |
+      | M2-Roses Pink  |
+    And the admin plant page details should be:
+      | page | size | totalElements | totalPages |
+      | 1    | 10   | 8             | 1          |
+    When I list admin plants via API with:
+      | search  | M2-   |
+      | sortBy  | price |
+      | sortDir | asc   |
+    Then the admin plant API should list these prices in order:
+      | M2-Cactus Mini | 60.00   |
+      | M2-Mint        | 95.50   |
+      | M2-Basil Sweet | 120.00  |
+      | M2-Aloe Gel    | 220.00  |
+      | M2-Rose_Red    | 400.00  |
+      | M2-Roses Pink  | 400.00  |
+      | M2-Fern Sword  | 640.00  |
+      | M2-Orchid      | 1500.00 |
+    When I list admin plants via API with:
+      | search  | M2-  |
+      | sortBy  | name |
+      | sortDir | desc |
+    Then the admin plant API should list in order:
+      | M2-Roses Pink  |
+      | M2-Rose_Red    |
+      | M2-Orchid      |
+      | M2-Mint        |
+      | M2-Fern Sword  |
+      | M2-Cactus Mini |
+      | M2-Basil Sweet |
+      | M2-Aloe Gel    |

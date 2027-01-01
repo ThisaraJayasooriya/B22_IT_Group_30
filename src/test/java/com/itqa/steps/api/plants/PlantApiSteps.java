@@ -273,4 +273,33 @@ public class PlantApiSteps {
         assertEquals(seedName.isEmpty() ? List.of() : List.of(data.unique(seedName)),
                 names.stream().filter(name -> name.startsWith(data.unique("M2-"))).toList());
     }
+
+    @Then("the admin plant page details should be:")
+    public void verifyPageDetails(DataTable table) {
+        Map<String, Object> page = json(response).getMap("data");
+        table.asMaps().get(0).forEach((field, expected) -> {
+            Object actual = field.equals("returned") ? ((List<?>) page.get("content")).size() : page.get(field);
+            assertEquals(expected, String.valueOf(actual), field);
+        });
+    }
+
+    @Then("the admin plant API should list these prices in order:")
+    public void verifyPricesInOrder(List<List<String>> plants) {
+        assertColumns(plants, "price");
+    }
+
+    private void assertColumns(List<List<String>> expected, String... fields) {
+        List<List<String>> actual = new ArrayList<>();
+        for (Map<String, Object> plant : json(response).<Map<String, Object>>getList("data.content")) {
+            List<String> row = new ArrayList<>(List.of(String.valueOf(plant.get("name"))));
+            for (String field : fields) row.add(String.valueOf(plant.get(field)));
+            actual.add(row);
+        }
+        List<List<String>> tagged = expected.stream().map(row -> {
+            List<String> copy = new ArrayList<>(row);
+            copy.set(0, data.unique(row.get(0)));
+            return copy;
+        }).toList();
+        assertEquals(tagged, actual);
+    }
 }
