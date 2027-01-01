@@ -204,3 +204,18 @@ Feature: Admin Plant Management pages
       | name       | category  | price | quantity | low    |
       | Peace Lily | Flowering | 45.50 | 8        | hidden |
     And a guest should see plant "Peace Lily" in the Client catalog at "45.50"
+
+  @PL-UI-013
+  Scenario: Edit a plant with valid values
+    Given an admin plant "Peace Lily" exists in "Flowering" with price "45.50" and quantity 8
+    When I open the Admin plant list
+    And I search the Admin plant list for "Peace Lily"
+    And I click Edit for Admin plant "Peace Lily"
+    Then the plant form should contain "Peace Lily", "Flowering", "45.50" and "8"
+    When I fill the plant form with "Peace Lily", "Flowering", "52" and "3"
+    And I save the plant form
+    Then the Admin plant list should display the success message "Plant updated successfully"
+    When I search the Admin plant list for "Peace Lily"
+    Then these Admin plant rows should be shown:
+      | name       | category  | price | quantity | low   |
+      | Peace Lily | Flowering | 52.00 | 3        | shown |

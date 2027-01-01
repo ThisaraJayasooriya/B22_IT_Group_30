@@ -282,4 +282,10 @@ public class PlantUiSteps {
         assertEquals(message, list().alertMessage());
         assertEquals(success, list().alertIsSuccess(), "Success style");
     }
+
+    @Then("the plant form should contain {string}, {string}, {string} and {string}")
+    public void verifyFormValues(String name, String category, String price, String quantity) {
+        assertEquals(List.of(data.unique(name), category, price, quantity),
+                List.of(form().name(), form().category(), form().price(), form().quantity()));
+    }
 }
