@@ -231,3 +231,15 @@ Feature: Admin Plant Management pages
     Then the Admin plant list should display the success message "Plant deleted successfully"
     When I search the Admin plant list for "QA Delete UI"
     Then the Admin plant list should be empty with "No plants found"
+
+  @PL-UI-015
+  Scenario: Block deletion of a plant that has sales records
+    Given an admin plant "QA Sold UI" exists in "Succulent" with price "25.00" and quantity 4
+    And I sell 1 unit of admin plant "QA Sold UI" via API
+    When I open the Admin plant list
+    And I search the Admin plant list for "QA Sold UI"
+    And I click Delete for Admin plant "QA Sold UI" and confirm
+    Then the Admin plant list should display the error message "Plant cannot be deleted because it has sales records."
+    And these Admin plant rows should be shown:
+      | name       | category  | price | quantity |
+      | QA Sold UI | Succulent | 25.00 | 3        |

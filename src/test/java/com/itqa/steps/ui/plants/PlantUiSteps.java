@@ -309,4 +309,9 @@ public class PlantUiSteps {
         assertFalse(list().alertShown(), "No message expected");
         assertFalse(json(data.plants().getById(data.plantId(name))).getMap("data").isEmpty());
     }
+
+    @Then("the Admin plant list should display the error message {string}")
+    public void verifyError(String message) {
+        verifyAlert(message, false);
+    }
 }
