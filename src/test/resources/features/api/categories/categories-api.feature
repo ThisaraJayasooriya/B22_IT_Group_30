@@ -100,3 +100,12 @@ Feature: Admin Categories API
     When I delete the main category via API
     Then the category API response status should be 409
     And the category API response should indicate failure with message "Category cannot be deleted because it has 1 sub-category."
+
+  @TC-M1-API-12
+  Scenario: Delete an unused category successfully
+    Given I am authenticated as an admin via API
+    And an existing main category with unique prefix "Del"
+    When I delete the main category via API
+    Then the category API response status should be 200
+    And the category API response should indicate success with message "Category deleted successfully"
+    And the category API response should omit the data field
