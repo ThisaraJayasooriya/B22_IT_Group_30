@@ -360,4 +360,17 @@ public class PlantApiSteps {
         assertEquals(expected.size(), total, "totalElements");
         assertEquals(expected, listed, "Plants reached by paging");
     }
+
+    @Then("every admin plant endpoint called on {string} by a {word} should respond {int} with {string}")
+    public void verifyEndpointsProtected(String plant, String caller, int status, String message) {
+        PlantApi plants = new PlantApi(caller.equals("guest") ? data.guestSpec() : data.clientSpec());
+        long id = data.plantId(plant);
+        var body = plantBody(data.unique("QA Not Allowed"), data.categoryId("Herbs"), new BigDecimal("1.00"), 1);
+        for (Response result : List.of(plants.list(Map.of()), plants.getById(id), plants.create(body),
+                plants.update(id, body), plants.delete(id))) {
+            response = result;
+            data.trackIfCreated(result);
+            verifyStatusAndMessage(status, message);
+        }
+    }
 }

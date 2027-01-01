@@ -35,3 +35,14 @@ Feature: Admin Plant Management API regression checks
       | 2       |
       | 5       |
       | default |
+
+  @access
+  Scenario Outline: Protect every Admin plant endpoint from a <caller>
+    Given the M2 seed plants exist
+    Then every admin plant endpoint called on "M2-Mint" by a <caller> should respond <status> with "<message>"
+    And admin plant "M2-Mint" should be saved as "M2-Mint" in "Herbs" with price "95.50" and quantity 5
+
+    Examples:
+      | caller | status | message                                            |
+      | guest  | 401    | Authentication required                            |
+      | client | 403    | You do not have permission to access this resource |
