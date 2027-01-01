@@ -13,3 +13,12 @@ Feature: My Purchases API
     When the client and "qa_member3" each request their purchase history
     Then the client sees the purchase of "Aloe Vera" but not of "Jade Plant" or "Snake Plant"
     And the second client sees only the purchase of "Jade Plant"
+
+  @M03-API-014
+  Scenario: Preserve historical purchase prices
+    Given a sales test plant "Aloe Vera" priced "8.50" with stock 15
+    And the client has purchased 3 of "Aloe Vera"
+    And the client history lists the purchase of "Aloe Vera" with unit price "8.50" and total "25.50"
+    When the admin changes the price of "Aloe Vera" to "10.00"
+    Then the client history lists the purchase of "Aloe Vera" with unit price "8.50" and total "25.50"
+    And the current catalog price of "Aloe Vera" is "10.00"

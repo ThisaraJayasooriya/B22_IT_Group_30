@@ -49,4 +49,21 @@ public class PurchasesApiSteps {
         assertEquals(1, rows.size(), "Only the second client's single purchase may be listed");
         assertTrue(find(rows, own).isPresent());
     }
+
+    @When("the admin changes the price of {string} to {string}")
+    public void changePrice(String label, String price) { data.changePrice(label, price); }
+
+    @Then("the client history lists the purchase of {string} with unit price {string} and total {string}")
+    public void verifyHistoricalPrice(String label, String unitPrice, String total) {
+        Map<String, Object> purchase = find(verifiedRows(data.purchases().list(FIRST_PAGE)), label).orElseThrow();
+        assertEquals(0, new BigDecimal(unitPrice).compareTo(SalesTestData.amount(purchase.get("unitPrice"))));
+        assertEquals(0, new BigDecimal(total).compareTo(SalesTestData.amount(purchase.get("totalPrice"))));
+    }
+
+    @Then("the current catalog price of {string} is {string}")
+    public void verifyCurrentPrice(String label, String price) {
+        Response response = data.publicSupport().catalogPlant(data.plant(label).id());
+        assertEquals(200, response.statusCode(), response.asString());
+        assertEquals(0, new BigDecimal(price).compareTo(new BigDecimal(response.jsonPath().getString("data.price"))));
+    }
 }
