@@ -96,4 +96,25 @@ public class PlantApiSteps {
     private static Object jsonValue(String token) {
         return token.startsWith("\"") ? token.substring(1, token.length() - 1) : new BigDecimal(token);
     }
+
+    @When("I submit an admin plant via API with a {int} character name, price {word} and quantity {word}")
+    public void submitPlantWithNameLength(int length, String price, String quantity) {
+        submit(data.uniqueNameOfLength(length), data.categoryId("Succulent"), price, quantity);
+    }
+
+    @Then("the saved admin plant should keep the submitted name with price {string}, quantity {int} and lowStock {word}")
+    public void verifySavedBoundaryPlant(String price, int quantity, String lowStock) {
+        Response saved = data.plants().getById(json(response).getLong("data.id"));
+        assertEquals(json(response).getMap("data"), json(saved).getMap("data"));
+        assertPlant(saved, submittedName, "Succulent", price, quantity);
+        assertEquals(lowStock, json(saved).getString("data.lowStock"), "lowStock");
+    }
+
+    private static void assertPlant(Response actual, String name, String category, String price, int quantity) {
+        JsonPath body = json(actual);
+        assertEquals(200, actual.statusCode(), actual.asString());
+        assertEquals(List.of(name, category, price, quantity),
+                List.of(body.getString("data.name"), body.getString("data.categoryName"),
+                        body.getString("data.price"), body.getInt("data.quantity")));
+    }
 }

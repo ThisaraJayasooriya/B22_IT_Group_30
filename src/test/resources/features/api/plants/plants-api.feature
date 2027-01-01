@@ -11,3 +11,15 @@ Feature: Admin Plant Management API
       | name           | category  | parentCategory | price | quantity | lowStock |
       | QA Snake Plant | Succulent | Indoor         | 12.50 | 10       | false    |
     And retrieving that admin plant by ID should return the same data
+
+  @PL-API-002
+  Scenario Outline: Create a plant at the boundary values - <boundary>
+    When I submit an admin plant via API with a <length> character name, price <price> and quantity <quantity>
+    Then the admin plant API should respond 201 with message "Plant created successfully"
+    And the saved admin plant should keep the submitted name with price "<saved>", quantity <quantity> and lowStock <low>
+
+    Examples:
+      | boundary       | length | price    | quantity | saved    | low   |
+      | minimum        | 3      | 0.01     | 0        | 0.01     | true  |
+      | maximum        | 25     | 10000.00 | 500      | 10000.00 | false |
+      | trailing zeros | 16     | 10.500   | 6        | 10.50    | false |
