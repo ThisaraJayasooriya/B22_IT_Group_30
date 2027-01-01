@@ -91,3 +91,12 @@ Feature: Admin Categories API
     Then the category API response status should be 400
     And the category API response should indicate failure with message "Validation failed"
     And the category API field error for "parentId" should be "A category with plants must stay a sub-category"
+
+  @TC-M1-API-11
+  Scenario: Reject deletion of category having 1 sub-category (singular message)
+    Given I am authenticated as an admin via API
+    And an existing main category with unique prefix "Ind"
+    And an existing sub-category with unique prefix "Frn" under the main category
+    When I delete the main category via API
+    Then the category API response status should be 409
+    And the category API response should indicate failure with message "Category cannot be deleted because it has 1 sub-category."

@@ -89,6 +89,19 @@ public class CategoryApiSteps {
         response = data.categoryApi().update(mainCategoryId, mainCategoryName, secondMainCategoryId);
     }
 
+    @When("I delete the main category via API")
+    public void deleteMainCategory() {
+        response = data.categoryApi().delete(mainCategoryId);
+        if (response.statusCode() == 200) {
+            data.untrackCategory(mainCategoryId);
+        }
+    }
+
+    @Then("the category API response should omit the data field")
+    public void verifyDataFieldOmitted() {
+        assertNull(response.jsonPath().get("data"), "Expected data field to be omitted: " + response.asString());
+    }
+
     @When("I submit a lowercase duplicate of the existing main category via API")
     public void submitLowercaseDuplicateMainCategory() {
         response = data.categoryApi().create(mainCategoryName.toLowerCase(), null);
