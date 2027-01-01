@@ -105,3 +105,12 @@ Feature: Admin sales pages
     Then the sell form stays open with the red quantity error "Quantity is required"
     And no sale of "Jade Plant" exists
     And the remaining stock of "Jade Plant" is 10
+
+  @M03-UI-009
+  Scenario: Validate a quantity exceeding the stock
+    Given a sales test plant "Spider Plant" priced "9.00" with stock 4
+    When I open the sell plant form
+    And I sell "5" of "Spider Plant"
+    Then the sell form stays open with the red quantity error "Only 4 items available in stock"
+    And no sale of "Spider Plant" exists
+    And the remaining stock of "Spider Plant" is 4
