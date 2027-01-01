@@ -32,3 +32,10 @@ Feature: Admin Categories UI
       | length | sample     |
       | 3      | Zen        |
       | 10     | Succulents |
+
+  @TC-M1-UI-05
+  Scenario: Exclude sub-categories and self from Parent Category dropdown on Edit
+    Given I am logged in as an admin
+    And two main categories exist with a sub-category under the first parent
+    When I open the Edit Category page for the first main category
+    Then the Parent Category dropdown should include the other main category and exclude self and sub-categories

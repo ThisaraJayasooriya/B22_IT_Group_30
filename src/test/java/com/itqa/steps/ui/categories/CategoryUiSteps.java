@@ -20,6 +20,8 @@ public class CategoryUiSteps {
     private String firstParentName;
     private String secondParentName;
     private String sharedSubName;
+    private Long firstParentId;
+    private Long sharedSubId;
 
     public CategoryUiSteps(BrowserManager session, M01TestDataSupport data) {
         this.session = session;
@@ -45,9 +47,22 @@ public class CategoryUiSteps {
         firstParentName = data.uniqueCategoryName("In");
         secondParentName = data.uniqueCategoryName("Ou");
         sharedSubName = data.uniqueCategoryName("Fn");
-        Long firstId = data.createMainCategory(firstParentName);
+        firstParentId = data.createMainCategory(firstParentName);
         data.createMainCategory(secondParentName);
-        data.createSubCategory(sharedSubName, firstId);
+        sharedSubId = data.createSubCategory(sharedSubName, firstParentId);
+    }
+
+    @When("I open the Edit Category page for the first main category")
+    public void openEditForFirstMainCategory() {
+        form().openEdit(firstParentId);
+    }
+
+    @Then("the Parent Category dropdown should include the other main category and exclude self and sub-categories")
+    public void verifyParentDropdownExcludesSelfAndSubs() {
+        List<String> options = form().parentOptions();
+        assertTrue(options.contains(secondParentName), "Expected other main category in dropdown: " + options);
+        assertFalse(options.contains(firstParentName), "Expected self to be excluded from dropdown: " + options);
+        assertFalse(options.contains(sharedSubName), "Expected sub-category to be excluded from dropdown: " + options);
     }
 
     @When("I create a sub-category with the same name under the second parent via Admin UI")
