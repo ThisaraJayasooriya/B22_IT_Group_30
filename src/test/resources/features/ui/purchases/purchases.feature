@@ -32,3 +32,15 @@ Feature: My Purchases page
     And I am logged in as the new client "qa_empty3"
     When I open My Purchases
     Then My Purchases shows "You have not made any purchases yet." and no purchase rows
+
+  @M03-UI-014
+  Scenario: Preserve the displayed purchase price after a price update
+    Given a sales test plant "Jade Plant" priced "10.00" with stock 10
+    And the client has purchased 2 of "Jade Plant"
+    And I am logged in as a client
+    When I open My Purchases
+    Then my purchase of "Jade Plant" shows quantity "2", unit price "10.00" and total "20.00"
+    When the admin changes the price of "Jade Plant" to "13.00"
+    And I open My Purchases
+    Then my purchase of "Jade Plant" shows quantity "2", unit price "10.00" and total "20.00"
+    And the current catalog price of "Jade Plant" is "13.00"
