@@ -6,3 +6,10 @@ Feature: API Role-Based Access Control
     When I list client users without an authentication token
     Then the access control API status should be 401
     And the access control API response should indicate success false with message "Authentication required"
+
+  @M4-API-03
+  Scenario: List users with a Client token (wrong role)
+    Given I am authenticated for access control with a client token
+    When I list client users with the client token
+    Then the access control API status should be 403
+    And the access control API response should indicate success false with message "You do not have permission to access this resource"
