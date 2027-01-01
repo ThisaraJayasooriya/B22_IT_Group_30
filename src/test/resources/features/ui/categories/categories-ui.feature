@@ -39,3 +39,13 @@ Feature: Admin Categories UI
     And two main categories exist with a sub-category under the first parent
     When I open the Edit Category page for the first main category
     Then the Parent Category dropdown should include the other main category and exclude self and sub-categories
+
+  @TC-M1-UI-06
+  Scenario: Update category name and verify Cancel button discards unsaved changes
+    Given I am logged in as an admin
+    And a single unused main category exists with unique prefix "Out"
+    When I edit the category name to a new unique prefix "Gar" and click Cancel
+    Then the original category name should remain unchanged in the list
+    When I edit the category name to the new name and click Save
+    Then I should be redirected to the categories list with success alert "Category updated successfully"
+    And the updated category name should appear in the list

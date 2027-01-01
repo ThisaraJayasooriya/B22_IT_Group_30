@@ -17,6 +17,7 @@ public class CategoryUiSteps {
     private CategoriesPage categoriesPage;
     private CategoryFormPage formPage;
     private String createdName;
+    private String updatedName;
     private String firstParentName;
     private String secondParentName;
     private String sharedSubName;
@@ -50,6 +51,43 @@ public class CategoryUiSteps {
         firstParentId = data.createMainCategory(firstParentName);
         data.createMainCategory(secondParentName);
         sharedSubId = data.createSubCategory(sharedSubName, firstParentId);
+    }
+
+    @Given("a single unused main category exists with unique prefix {string}")
+    public void singleUnusedMainCategory(String prefix) {
+        firstParentName = data.uniqueCategoryName(prefix);
+        firstParentId = data.createMainCategory(firstParentName);
+    }
+
+    @When("I edit the category name to a new unique prefix {string} and click Cancel")
+    public void editCategoryAndCancel(String newPrefix) {
+        updatedName = data.uniqueCategoryName(newPrefix);
+        form().openEdit(firstParentId);
+        form().fillName(updatedName);
+        form().clickCancel();
+        categories().waitUntilLoaded();
+    }
+
+    @Then("the original category name should remain unchanged in the list")
+    public void verifyOriginalNameUnchanged() {
+        categories().search(firstParentName);
+        assertTrue(categories().hasCategoryNamed(firstParentName),
+                "Expected original name '" + firstParentName + "' to remain after Cancel");
+    }
+
+    @When("I edit the category name to the new name and click Save")
+    public void editCategoryAndSave() {
+        form().openEdit(firstParentId);
+        form().fillName(updatedName);
+        form().clickSave();
+        categories().waitUntilLoaded();
+    }
+
+    @Then("the updated category name should appear in the list")
+    public void verifyUpdatedNameInList() {
+        categories().search(updatedName);
+        assertTrue(categories().hasCategoryNamed(updatedName),
+                "Expected updated name '" + updatedName + "' in list");
     }
 
     @When("I open the Edit Category page for the first main category")
