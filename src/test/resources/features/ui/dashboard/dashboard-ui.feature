@@ -33,3 +33,9 @@ Feature: Admin Dashboard UI
     Given I am logged in as an admin
     When I click View users in the Client Users card on the Admin Dashboard
     Then the browser should navigate to "/admin/users"
+
+  @regression @TC-M1-UI-20 @BUG-005
+  Scenario: Verify Admin Header brand title is spelled "QA Training App · Admin"
+    Given I am logged in as an admin
+    When I view the Admin Dashboard after login
+    Then the Admin header brand title should be "QA Training App · Admin"

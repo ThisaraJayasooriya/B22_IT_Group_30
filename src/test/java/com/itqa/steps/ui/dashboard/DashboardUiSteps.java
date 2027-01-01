@@ -131,6 +131,13 @@ public class DashboardUiSteps {
                 "Expected navigation to " + expectedPath + " but landed on " + dashboard().currentPath());
     }
 
+    @Then("the Admin header brand title should be {string}")
+    public void verifyAdminHeaderBrandTitle(String expectedTitle) {
+        dashboard().waitUntilLoaded();
+        assertEquals(expectedTitle, dashboard().headerBrandText(),
+                "Expected Admin header brand title '" + expectedTitle + "' but got: " + dashboard().headerBrandText());
+    }
+
     @When("I view the Admin Dashboard after login")
     public void viewDashboardAfterLogin() {
         dashboard().waitUntilLoaded();
