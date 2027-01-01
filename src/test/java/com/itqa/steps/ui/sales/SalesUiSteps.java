@@ -144,4 +144,27 @@ public class SalesUiSteps {
     public void verifyTotals(List<String> expected) {
         assertEquals(expected, sales().rows().stream().map(SalesPage.Row::total).toList());
     }
+
+    private SellPlantPage sell() { return new SellPlantPage(session.page()); }
+
+    @When("I open the sell plant form")
+    public void openSellForm() { sell().open(); }
+
+    @Then("the plant dropdown offers {string} with stock {int}")
+    public void verifyOffered(String label, int stock) {
+        String expected = data.plant(label).name() + " (Stock: " + stock + ")";
+        assertTrue(sell().plantLabels().contains(expected), expected + " not in " + sell().plantLabels());
+    }
+
+    @Then("the plant dropdown does not offer {string}")
+    public void verifyNotOffered(String label) {
+        assertTrue(sell().plantLabels().stream().noneMatch(text -> text.startsWith(data.plant(label).name())));
+    }
+
+    @Then("the plant dropdown is sorted by name")
+    public void verifyDropdownOrder() {
+        List<String> names = sell().plantLabels().stream()
+                .map(text -> text.replaceFirst(" \\(Stock: \\d+\\)$", "")).toList();
+        assertEquals(names.stream().sorted(String.CASE_INSENSITIVE_ORDER).toList(), names);
+    }
 }

@@ -76,3 +76,14 @@ Feature: Admin sales pages
       | 50.00 |
       | 25.00 |
       | 7.50  |
+
+  @M03-UI-006
+  Scenario: Show only in-stock plants in the dropdown
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 20
+    And a sales test plant "Cactus" priced "5.00" with stock 0
+    And a sales test plant "Peace Lily" priced "15.00" with stock 1
+    When I open the sell plant form
+    Then the plant dropdown does not offer "Cactus"
+    And the plant dropdown offers "Peace Lily" with stock 1
+    And the plant dropdown offers "Snake Plant" with stock 20
+    And the plant dropdown is sorted by name
