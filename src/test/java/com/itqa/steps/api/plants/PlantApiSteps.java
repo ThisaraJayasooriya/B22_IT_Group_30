@@ -200,4 +200,31 @@ public class PlantApiSteps {
     public void verifyPlantMissing(String name) {
         assertFalse(data.wasSaved(data.unique(name)), name + " was created");
     }
+
+    @When("I submit an empty admin plant via API")
+    public void submitEmptyPlant() {
+        response = data.plants().create(Map.of());
+        data.trackIfCreated(response);
+    }
+
+    /** For names that must be sent exactly as documented because they are invalid. */
+    @When("I submit an admin plant via API with the exact name {string}")
+    public void submitExactName(String name) {
+        submitExactName(name, "10", "1");
+    }
+
+    @Then("the admin plant API errors should be exactly:")
+    public void verifyErrors(Map<String, String> expected) {
+        assertEquals(expected, json(response).getMap("errors"), response.asString());
+    }
+
+    @Then("the submitted admin plant should not be saved")
+    public void verifyNotSaved() {
+        assertFalse(data.wasSaved(submittedName.strip()), "'" + submittedName + "' was saved");
+    }
+
+    private void submitExactName(String name, String price, String quantity) {
+        data.requireAbsent(name);
+        submit(name, data.categoryId("Succulent"), price, quantity);
+    }
 }

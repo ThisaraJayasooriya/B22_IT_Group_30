@@ -70,3 +70,34 @@ Feature: Admin Plant Management API
     Given admin plant ID 999999 does not exist
     Then GET, PUT and DELETE for admin plant ID 999999 should each respond 404 with "Plant not found" and no data
     And no admin plant named "QA Ghost Plant" should exist
+
+  @PL-API-007
+  Scenario: Report every required field of an empty plant request
+    When I submit an empty admin plant via API
+    Then the admin plant API should respond 400 with message "Validation failed"
+    And the admin plant API errors should be exactly:
+      | name       | Plant name is required |
+      | categoryId | Category is required   |
+      | price      | Price is required      |
+      | quantity   | Quantity is required   |
+
+  @PL-API-007
+  Scenario: Treat a plant name of spaces only as missing
+    When I submit an admin plant via API with the exact name "   "
+    Then the admin plant API should respond 400 with message "Validation failed"
+    And the admin plant API errors should be exactly:
+      | name | Plant name is required |
+    And the submitted admin plant should not be saved
+
+  @PL-API-007
+  Scenario Outline: Validate the plant name length - <case>
+    When I submit an admin plant via API with the exact name "<name>"
+    Then the admin plant API should respond 400 with message "Validation failed"
+    And the admin plant API errors should be exactly:
+      | name | <message> |
+    And the submitted admin plant should not be saved
+
+    Examples:
+      | case          | name                       | message                                        |
+      | 2 characters  | AB                         | Plant name must be between 3 and 25 characters |
+      | 26 characters | QA Maximum Length Plant 56 | Plant name must be between 3 and 25 characters |
