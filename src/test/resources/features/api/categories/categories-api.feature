@@ -33,3 +33,11 @@ Feature: Admin Categories API
     Then the category API response status should be 400
     And the category API response should indicate failure with message "Validation failed"
     And the category API field error for "name" should be "Category name must be between 3 and 10 characters"
+
+  @TC-M1-API-05
+  Scenario: Reject category name above maximum boundary (11 chars)
+    Given I am authenticated as an admin via API
+    When I create a main category via API with exact raw name "TropicalPlt"
+    Then the category API response status should be 400
+    And the category API response should indicate failure with message "Validation failed"
+    And the category API field error for "name" should be "Category name must be between 3 and 10 characters"
