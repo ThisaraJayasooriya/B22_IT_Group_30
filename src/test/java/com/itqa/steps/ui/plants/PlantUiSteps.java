@@ -258,4 +258,28 @@ public class PlantUiSteps {
     public void changeName(String name) {
         form().enterName(data.unique(name));
     }
+
+    @When("I save the plant form")
+    public void saveForm() {
+        form().save();
+    }
+
+    @Then("the Admin plant list should display the success message {string}")
+    public void verifySuccess(String message) {
+        verifyAlert(message, true);
+    }
+
+    @Then("a guest should see plant {string} in the Client catalog at {string}")
+    public void verifyClientCatalog(String name, String price) {
+        PlantCatalogSearchPage catalog = new PlantCatalogSearchPage(session.page());
+        catalog.search(data.unique(name));
+        assertEquals(price, amount(catalog.priceOf(data.unique(name))));
+    }
+
+    private void verifyAlert(String message, boolean success) {
+        assertEquals("/admin/plants", path());
+        list().waitUntilLoaded();
+        assertEquals(message, list().alertMessage());
+        assertEquals(success, list().alertIsSuccess(), "Success style");
+    }
 }

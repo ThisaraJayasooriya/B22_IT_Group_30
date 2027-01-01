@@ -192,3 +192,15 @@ Feature: Admin Plant Management pages
       | M2-Orchid      |
       | M2-Rose_Red    |
       | M2-Roses Pink  |
+
+  @PL-UI-012
+  Scenario: Create a plant with valid values
+    When I open the Add Plant page
+    And I fill the plant form with "  Peace Lily  ", "Flowering", "45.5" and "8"
+    And I save the plant form
+    Then the Admin plant list should display the success message "Plant created successfully"
+    When I search the Admin plant list for "Peace Lily"
+    Then these Admin plant rows should be shown:
+      | name       | category  | price | quantity | low    |
+      | Peace Lily | Flowering | 45.50 | 8        | hidden |
+    And a guest should see plant "Peace Lily" in the Client catalog at "45.50"
