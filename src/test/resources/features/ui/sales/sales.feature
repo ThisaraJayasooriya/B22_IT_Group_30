@@ -46,3 +46,13 @@ Feature: Admin sales pages
     Then the sale of "Snake Plant" is not shown
     When I filter the sales list from 1 to 1 days after the sale of "Snake Plant"
     Then the sale of "Snake Plant" is not shown
+
+  @M03-UI-004
+  Scenario: Paginate the sales list
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 50
+    And the admin has made 12 sales of "Snake Plant" with repeated totals
+    When I open the sales list
+    And I search the sales list for this scenario's plants
+    Then the first sales page shows 10 rows
+    When I go to sales page 2
+    Then it shows 2 rows that were not on the first page

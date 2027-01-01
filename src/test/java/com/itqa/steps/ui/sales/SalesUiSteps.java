@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class SalesUiSteps {
     private final BrowserManager session;
     private final SalesTestData data;
+    private List<Long> firstPageIds;
 
     public SalesUiSteps(BrowserManager session, SalesTestData data) {
         this.session = session;
@@ -118,5 +119,21 @@ public class SalesUiSteps {
         long id = SalesTestData.id(data.recorded(label));
         assertTrue(sales().rows().stream().noneMatch(row -> row.id() == id));
         assertFalse(sales().hasAlert(), sales().alertText());
+    }
+
+    @Then("the first sales page shows {int} rows")
+    public void verifyFirstPage(int count) {
+        firstPageIds = sales().rows().stream().map(SalesPage.Row::id).toList();
+        assertEquals(count, firstPageIds.size());
+    }
+
+    @When("I go to sales page {int}")
+    public void goToPage(int number) { sales().goToPage(number); }
+
+    @Then("it shows {int} rows that were not on the first page")
+    public void verifyNextPage(int count) {
+        List<Long> ids = sales().rows().stream().map(SalesPage.Row::id).toList();
+        assertEquals(count, ids.size());
+        assertTrue(Collections.disjoint(firstPageIds, ids), "A sale appears on both pages");
     }
 }
