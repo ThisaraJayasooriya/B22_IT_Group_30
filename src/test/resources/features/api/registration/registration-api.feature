@@ -35,3 +35,11 @@ Feature: Client Registration API (Member 6)
     Then the API response status should be 400
     And the API response success should be false and message should be "Validation failed"
     And the API validation error for field "username" should be "Username must be between 4 and 20 characters"
+
+  @API-M6-006
+  Scenario: Verify registration with a duplicate username
+    Given a client account is already registered via API for duplicate checks
+    When I send a registration API request reusing the existing username with a new email
+    Then the API response status should be 409
+    And the API response success should be false and message should be "Validation failed"
+    And the API validation error for field "username" should be "Username is already taken"
