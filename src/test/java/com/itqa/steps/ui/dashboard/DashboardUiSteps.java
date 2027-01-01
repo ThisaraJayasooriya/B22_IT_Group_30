@@ -119,6 +119,18 @@ public class DashboardUiSteps {
         assertEquals(expectedInactive, dashboard().inactiveUsersCount());
     }
 
+    @When("I click View users in the Client Users card on the Admin Dashboard")
+    public void clickViewUsersInClientUsersCard() {
+        dashboard().waitUntilLoaded();
+        dashboard().clickViewUsers();
+    }
+
+    @Then("the browser should navigate to {string}")
+    public void verifyBrowserPath(String expectedPath) {
+        assertEquals(expectedPath, dashboard().currentPath(),
+                "Expected navigation to " + expectedPath + " but landed on " + dashboard().currentPath());
+    }
+
     @When("I view the Admin Dashboard after login")
     public void viewDashboardAfterLogin() {
         dashboard().waitUntilLoaded();

@@ -27,3 +27,9 @@ Feature: Admin Dashboard UI
     Then the guest should be redirected to "/admin/login"
     When I am logged in as an admin
     Then the Dashboard client user counts should match the client users list and exclude admin accounts
+
+  @regression @TC-M1-UI-16 @BUG-001
+  Scenario: Verify Dashboard Client Users "View users" link navigates to /admin/users
+    Given I am logged in as an admin
+    When I click View users in the Client Users card on the Admin Dashboard
+    Then the browser should navigate to "/admin/users"
