@@ -7,3 +7,10 @@ Feature: Client Registration API (Member 6)
     Then the API response status should be 201
     And the API response success should be true and message should be "Registration successful. Please log in."
     And the API response should contain the created active CLIENT account without a token
+
+  @API-M6-002
+  Scenario: Verify registration with empty Full Name
+    When I send a registration API request with fullName "", email "emptyname<unique>@example.com", username "emptyname<unique>", password "TestPass@123", confirmPassword "TestPass@123"
+    Then the API response status should be 400
+    And the API response success should be false and message should be "Validation failed"
+    And the API validation error for field "fullName" should be "Full name is required"
