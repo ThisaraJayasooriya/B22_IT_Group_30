@@ -27,3 +27,13 @@ Feature: Buy Plant API (Member 6)
     And the purchase API response should record quantity 3, unitPrice 12.50 and totalPrice 37.50
     And admin sales should include the new purchase for the client
     And the fixture plant available stock via API should be 7
+
+  @API-M6-012
+  Scenario: Reject purchase quantity of zero
+    Given I am authenticated as an active client for API requests
+    And a plant fixture exists with price 12.50 and stock 7
+    When I send a purchase API request for the fixture plant with quantity 0
+    Then the API response status should be 400
+    And the API response success should be false and message should be "Validation failed"
+    And the API validation error for field "quantity" should be "Quantity must be greater than 0"
+    And the fixture plant stock and admin sales count should remain unchanged
