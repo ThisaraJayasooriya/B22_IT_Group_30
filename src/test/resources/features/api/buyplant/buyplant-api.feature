@@ -57,3 +57,12 @@ Feature: Buy Plant API (Member 6)
     And the API response success should be false and message should be "Validation failed"
     And the API validation error for field "quantity" should be "Only 7 items available in stock"
     And the fixture plant stock and admin sales count should remain unchanged
+
+  @API-M6-015
+  Scenario: Reject purchase of an out-of-stock plant
+    Given I am authenticated as an active client for API requests
+    And a plant fixture exists with price 20.00 and stock 0
+    When I send a purchase API request for the fixture plant with quantity 1
+    Then the API response status should be 409
+    And the API response success should be false and message should be "This plant is out of stock"
+    And the fixture plant stock and admin sales count should remain unchanged
