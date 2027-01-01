@@ -7,3 +7,11 @@ Feature: Admin Categories UI
     When I create a new main category via Admin UI with unique prefix "Out"
     Then I should be redirected to the categories list with success alert "Category created successfully"
     And the created category should appear in the categories search results as a main category
+
+  @TC-M1-UI-02
+  Scenario: Allow identical sub-category names under different parent categories
+    Given I am logged in as an admin
+    And two main categories exist with a sub-category under the first parent
+    When I create a sub-category with the same name under the second parent via Admin UI
+    Then I should be redirected to the categories list with success alert "Category created successfully"
+    And both sub-categories with the same name should coexist under their respective parents

@@ -4,8 +4,11 @@ import com.itqa.pages.CategoriesPage;
 import com.itqa.pages.CategoryFormPage;
 import com.itqa.utils.BrowserManager;
 import com.itqa.utils.M01TestDataSupport;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.util.List;
+import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class CategoryUiSteps {
@@ -14,6 +17,9 @@ public class CategoryUiSteps {
     private CategoriesPage categoriesPage;
     private CategoryFormPage formPage;
     private String createdName;
+    private String firstParentName;
+    private String secondParentName;
+    private String sharedSubName;
 
     public CategoryUiSteps(BrowserManager session, M01TestDataSupport data) {
         this.session = session;
@@ -32,6 +38,43 @@ public class CategoryUiSteps {
             formPage = new CategoryFormPage(session.page());
         }
         return formPage;
+    }
+
+    @Given("two main categories exist with a sub-category under the first parent")
+    public void twoMainCategoriesWithSubUnderFirst() {
+        firstParentName = data.uniqueCategoryName("In");
+        secondParentName = data.uniqueCategoryName("Ou");
+        sharedSubName = data.uniqueCategoryName("Fn");
+        Long firstId = data.createMainCategory(firstParentName);
+        data.createMainCategory(secondParentName);
+        data.createSubCategory(sharedSubName, firstId);
+    }
+
+    @When("I create a sub-category with the same name under the second parent via Admin UI")
+    public void createIdenticalSubUnderSecondParent() {
+        form().openAdd();
+        form().fillName(sharedSubName);
+        form().selectParentByLabel(secondParentName);
+        form().clickSave();
+        categories().waitUntilLoaded();
+        // Track newly created sub-category for cleanup
+        var res = data.categoryApi().list(Map.of("search", sharedSubName, "page", 1, "size", 100));
+        List<Map<String, Object>> items = res.jsonPath().getList("data.content");
+        if (items != null) {
+            for (Map<String, Object> item : items) {
+                if (sharedSubName.equals(item.get("name"))) {
+                    data.trackCategory(((Number) item.get("id")).longValue());
+                }
+            }
+        }
+    }
+
+    @Then("both sub-categories with the same name should coexist under their respective parents")
+    public void verifyCoexistingSubCategories() {
+        categories().search(sharedSubName);
+        List<String> parents = categories().visibleParentCells();
+        assertTrue(parents.contains(firstParentName), "Expected parent '" + firstParentName + "' in " + parents);
+        assertTrue(parents.contains(secondParentName), "Expected parent '" + secondParentName + "' in " + parents);
     }
 
     @When("I create a new main category via Admin UI with unique prefix {string}")
