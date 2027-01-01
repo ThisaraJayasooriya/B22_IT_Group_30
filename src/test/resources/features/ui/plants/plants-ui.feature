@@ -56,3 +56,16 @@ Feature: Admin Plant Management pages
       | M2-Cactus Mini |
       | M2-Basil Sweet |
       | M2-Aloe Gel    |
+
+  @PL-UI-003
+  Scenario: Search plants by partial name on the Admin list
+    Given the M2 seed plants exist
+    When I open the Admin plant list
+    And I search the Admin plant list for "m2-rose"
+    Then the Admin plant list should show in order:
+      | M2-Rose_Red   |
+      | M2-Roses Pink |
+    When I search the Admin plant list for "M2-%"
+    Then the Admin plant list should be empty with "No plants found"
+    When I clear the Admin plant list search
+    Then the full Admin plant list should be shown

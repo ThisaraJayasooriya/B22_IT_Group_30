@@ -98,4 +98,28 @@ public class PlantUiSteps {
                 .map(plant -> column.equals("price") ? amount(plant.price()) : plant.quantity()).toList();
         assertEquals(List.of(values.split(", ")), shown);
     }
+
+    @Then("the Admin plant list should be empty with {string}")
+    public void verifyEmptyList(String message) {
+        assertTrue(list().emptyMessageShown(), "Plants are listed: " + list().plantNames());
+        assertEquals(message, list().emptyMessage());
+    }
+
+    @When("I clear the Admin plant list search")
+    public void clearSearch() {
+        list().search("");
+    }
+
+    @Then("the full Admin plant list should be shown")
+    public void verifyFullList() {
+        int total = data.totalPlants();
+        // Another tester may add or remove plants between the two reads, so read both again a few times.
+        for (int retry = 0; retry < 3 && !list().summary().endsWith(" of " + total + " plants"); retry++) {
+            list().search("");
+            total = data.totalPlants();
+        }
+        String summary = list().summary();
+        assertTrue(summary.endsWith(" of " + total + " plants"), "Expected all " + total + " plants: " + summary);
+        assertEquals(Math.min(10, total), list().plantNames().size());
+    }
 }
