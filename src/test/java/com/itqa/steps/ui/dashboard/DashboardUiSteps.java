@@ -55,6 +55,35 @@ public class DashboardUiSteps {
                 "Expected low-stock count (<5, including 0) to increase by 2");
     }
 
+    @Given("I record the baseline sales count and total revenue on the Admin Dashboard")
+    public void recordBaselineSalesAndRevenue() {
+        dashboard().open();
+        baselineSalesCount = dashboard().totalSalesCount();
+        baselineRevenue = dashboard().totalRevenueAmount();
+    }
+
+    @When("I record 1 Admin sale of 15.50 and 1 Client purchase of 20.00 and reload the Admin Dashboard")
+    public void recordAdminSaleAndClientPurchase() {
+        Long mainId = data.createMainCategory(data.uniqueCategoryName("Sm"));
+        Long subId = data.createSubCategory(data.uniqueCategoryName("Ss"), mainId);
+        long tag = System.nanoTime() % 100000;
+        Long adminPlantId = data.createPlant("ASale" + tag, subId, 15.50, 5);
+        Long clientPlantId = data.createPlant("CSale" + tag, subId, 20.00, 5);
+        data.recordAdminSale(adminPlantId, 1);
+        data.recordClientPurchase(clientPlantId, 1);
+        dashboard().open();
+    }
+
+    @Then("the Dashboard total sales should increase by 2 and total revenue should increase by 35.50 with 2 decimal places")
+    public void verifySalesAndRevenueIncrease() {
+        assertEquals(baselineSalesCount + 2, dashboard().totalSalesCount());
+        BigDecimal expectedRevenue = baselineRevenue.add(new BigDecimal("35.50"));
+        assertEquals(0, expectedRevenue.compareTo(dashboard().totalRevenueAmount()),
+                "Expected revenue " + expectedRevenue + " but got " + dashboard().totalRevenueText());
+        assertTrue(dashboard().totalRevenueText().matches(".*\\.\\d{2}$"),
+                "Expected 2 decimal places in revenue: " + dashboard().totalRevenueText());
+    }
+
     @When("I view the Admin Dashboard after login")
     public void viewDashboardAfterLogin() {
         dashboard().waitUntilLoaded();
