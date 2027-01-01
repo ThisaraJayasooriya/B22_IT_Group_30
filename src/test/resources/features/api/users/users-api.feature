@@ -46,3 +46,13 @@ Feature: Admin User Management API
     Then the user management API status should be 400
     And the user management API response should indicate success false
     And the user management API message should be "Page must be 1 or greater"
+
+  @M4-API-11
+  Scenario: Admin deactivates an Active client
+    Given I am authenticated for user management as an admin
+    And an active client account is selected for user management
+    When I deactivate the selected client user via API
+    Then the user management API status should be 200
+    And the user management API response should indicate success true
+    And the user management API message should be "User deactivated successfully."
+    And the selected client should have status "INACTIVE" in the user list
