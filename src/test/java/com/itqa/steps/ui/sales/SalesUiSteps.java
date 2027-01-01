@@ -167,4 +167,28 @@ public class SalesUiSteps {
                 .map(text -> text.replaceFirst(" \\(Stock: \\d+\\)$", "")).toList();
         assertEquals(names.stream().sorted(String.CASE_INSENSITIVE_ORDER).toList(), names);
     }
+
+    @When("I sell {string} of {string}")
+    public void sellPlant(String quantity, String label) {
+        sell().selectPlant(data.plant(label).id());
+        sell().enterQuantity(quantity);
+        sell().submit();
+    }
+
+    @Then("the sales list opens with the message {string}")
+    public void verifyRedirectMessage(String message) {
+        sell().waitForSalesList();
+        sales().waitUntilLoaded();
+        assertEquals(message, sales().alertText());
+    }
+
+    @Then("one admin sale of {string} with quantity {string} and total {string} is listed")
+    public void verifyNewRow(String label, String quantity, String total) {
+        sales().searchFor(data.plant(label).name());
+        List<SalesPage.Row> rows = sales().rows();
+        assertEquals(1, rows.size());
+        assertEquals(quantity, rows.get(0).quantity());
+        assertEquals(total, rows.get(0).total());
+        assertEquals("Admin", rows.get(0).customer());
+    }
 }

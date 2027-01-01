@@ -87,3 +87,12 @@ Feature: Admin sales pages
     And the plant dropdown offers "Peace Lily" with stock 1
     And the plant dropdown offers "Snake Plant" with stock 20
     And the plant dropdown is sorted by name
+
+  @M03-UI-007
+  Scenario: Complete an admin sale
+    Given a sales test plant "Jade Plant" priced "10.00" with stock 10
+    When I open the sell plant form
+    And I sell "3" of "Jade Plant"
+    Then the sales list opens with the message "Sale completed successfully"
+    And one admin sale of "Jade Plant" with quantity "3" and total "30.00" is listed
+    And the remaining stock of "Jade Plant" is 7
