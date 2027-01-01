@@ -37,3 +37,9 @@ Feature: Client Registration UI (Member 6)
     Given I open the client registration page as a guest
     When I submit the registration form with fullName "Green Garden Client", email "m6ui06<unique>@example.com", username "m6ui06<unique>", password "garden123", confirmPassword "garden123"
     Then I should remain on the registration page and see error "Password must contain at least one uppercase letter, one lowercase letter and one number" for field "password"
+
+  @UI-M6-007
+  Scenario: Reject empty confirmation password
+    Given I open the client registration page as a guest
+    When I submit the registration form with fullName "Green Garden Client", email "m6ui07<unique>@example.com", username "m6ui07<unique>", password "Green123A", confirmPassword ""
+    Then I should remain on the registration page and see error "Please confirm your password" for field "confirmPassword"
