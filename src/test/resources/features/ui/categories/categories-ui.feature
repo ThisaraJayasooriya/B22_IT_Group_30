@@ -55,3 +55,10 @@ Feature: Admin Categories UI
     Given I am logged in as an admin
     When I navigate to the Edit Category page for non-existent ID 9999
     Then the Edit Category page should display "Category not found"
+
+  @TC-M1-UI-08
+  Scenario: Block deletion of category with assigned plants and show exact count
+    Given I am logged in as an admin
+    And a sub-category exists with 2 assigned plants
+    When I attempt to delete the sub-category from the Categories UI and confirm
+    Then the categories page should display alert "Category cannot be deleted because it has 2 plants."

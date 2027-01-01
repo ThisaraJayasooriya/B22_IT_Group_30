@@ -90,6 +90,31 @@ public class CategoryUiSteps {
                 "Expected updated name '" + updatedName + "' in list");
     }
 
+    @Given("a sub-category exists with {int} assigned plants")
+    public void subCategoryWithAssignedPlants(int plantCount) {
+        firstParentName = data.uniqueCategoryName("Mn");
+        sharedSubName = data.uniqueCategoryName("Fn");
+        firstParentId = data.createMainCategory(firstParentName);
+        sharedSubId = data.createSubCategory(sharedSubName, firstParentId);
+        long tag = System.nanoTime() % 10000;
+        for (int i = 1; i <= plantCount; i++) {
+            data.createPlant("Plt" + tag + "_" + i, sharedSubId, 10.00 + i, 5);
+        }
+    }
+
+    @When("I attempt to delete the sub-category from the Categories UI and confirm")
+    public void attemptDeleteSubCategoryAndConfirm() {
+        categories().open();
+        categories().search(sharedSubName);
+        categories().clickDeleteAndConfirm(sharedSubName);
+    }
+
+    @Then("the categories page should display alert {string}")
+    public void verifyCategoriesPageAlert(String expectedAlert) {
+        assertTrue(categories().alertText().contains(expectedAlert),
+                "Expected alert containing '" + expectedAlert + "' but got: " + categories().alertText());
+    }
+
     @When("I navigate to the Edit Category page for non-existent ID {long}")
     public void openEditNonExistentId(long id) {
         form().openEditNonExistent(id);
