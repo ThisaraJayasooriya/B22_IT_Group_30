@@ -18,3 +18,9 @@ Feature: UI Access Control and Session Enforcement
     When the admin deactivates that client and the client reloads the catalog page
     Then the client should be redirected to "/client/login"
     And the client login alert message should be "Your account is inactive. Please contact support."
+
+  @M4-UI-14
+  Scenario: Unauthenticated visitor opening Admin User Management is redirected to login
+    When a guest navigates directly to the Admin User Management page
+    Then the client should be redirected to "/admin/login"
+    And no admin user management data should be visible
