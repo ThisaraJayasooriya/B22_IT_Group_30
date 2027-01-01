@@ -109,3 +109,10 @@ Feature: Admin Categories API
     Then the category API response status should be 200
     And the category API response should indicate success with message "Category deleted successfully"
     And the category API response should omit the data field
+
+  @TC-M1-API-13
+  Scenario: Validate pagination size upper boundary (>100) on category search
+    Given I am authenticated as an admin via API
+    When I list categories via API with page 1, size 101, search "ind", sortBy "name", sortDir "desc"
+    Then the category API response status should be 400
+    And the category API response should indicate failure with message "Size must be between 1 and 100"

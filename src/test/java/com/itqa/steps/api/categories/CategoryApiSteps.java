@@ -6,6 +6,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.response.Response;
+import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class CategoryApiSteps {
@@ -100,6 +101,16 @@ public class CategoryApiSteps {
     @Then("the category API response should omit the data field")
     public void verifyDataFieldOmitted() {
         assertNull(response.jsonPath().get("data"), "Expected data field to be omitted: " + response.asString());
+    }
+
+    @When("I list categories via API with page {int}, size {int}, search {string}, sortBy {string}, sortDir {string}")
+    public void listCategoriesWithParams(int page, int size, String search, String sortBy, String sortDir) {
+        response = data.categoryApi().list(Map.of(
+                "page", page,
+                "size", size,
+                "search", search,
+                "sortBy", sortBy,
+                "sortDir", sortDir));
     }
 
     @When("I submit a lowercase duplicate of the existing main category via API")
