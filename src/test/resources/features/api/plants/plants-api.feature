@@ -52,3 +52,15 @@ Feature: Admin Plant Management API
     Then the admin plant API list should be empty
     When I delete admin plant "QA Delete Me" via API
     Then the admin plant API should respond 404 with message "Plant not found"
+
+  @PL-API-005
+  Scenario: Block deletion of a plant with sales and allow it after the sale is deleted
+    Given an admin plant "QA Sold Plant" exists in "Succulent" with price "75.00" and quantity 6
+    When I sell 1 unit of admin plant "QA Sold Plant" via API
+    And I delete admin plant "QA Sold Plant" via API
+    Then the admin plant API should respond 409 with message "Plant cannot be deleted because it has sales records."
+    And admin plant "QA Sold Plant" should still exist with quantity 5
+    When I delete that plant sale via API
+    Then admin plant "QA Sold Plant" should still exist with quantity 6
+    When I delete admin plant "QA Sold Plant" via API
+    Then the admin plant API should respond 200 with message "Plant deleted successfully"

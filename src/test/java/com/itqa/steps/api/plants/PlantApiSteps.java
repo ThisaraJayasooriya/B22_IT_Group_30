@@ -159,4 +159,24 @@ public class PlantApiSteps {
         assertEquals(List.of(), json(response).getList("data.content"));
         assertEquals(0, json(response).getInt("data.totalElements"));
     }
+
+    @When("I sell {int} unit of admin plant {string} via API")
+    public void sellPlant(int quantity, String name) {
+        Response sale = data.sell(data.plantId(name), quantity);
+        assertEquals(201, sale.statusCode(), sale.asString());
+        saleId = json(sale).getLong("data.id");
+    }
+
+    @When("I delete that plant sale via API")
+    public void deleteSale() {
+        Response deleted = data.deleteSale(saleId);
+        assertEquals(200, deleted.statusCode(), deleted.asString());
+    }
+
+    @Then("admin plant {string} should still exist with quantity {int}")
+    public void verifyStock(String name, int quantity) {
+        Response saved = data.plants().getById(data.plantId(name));
+        assertEquals(200, saved.statusCode(), saved.asString());
+        assertEquals(quantity, json(saved).getInt("data.quantity"));
+    }
 }
