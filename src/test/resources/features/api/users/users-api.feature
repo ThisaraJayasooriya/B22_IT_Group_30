@@ -56,3 +56,12 @@ Feature: Admin User Management API
     And the user management API response should indicate success true
     And the user management API message should be "User deactivated successfully."
     And the selected client should have status "INACTIVE" in the user list
+
+  @M4-API-12
+  Scenario: Deactivate an already Inactive client
+    Given I am authenticated for user management as an admin
+    And an inactive client account is selected for user management
+    When I deactivate the selected client user via API
+    Then the user management API status should be 409
+    And the user management API response should indicate success false
+    And the user management API message should be "User is already inactive"
