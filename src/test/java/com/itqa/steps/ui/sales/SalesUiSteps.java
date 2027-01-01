@@ -1,0 +1,69 @@
+package com.itqa.steps.ui.sales;
+
+import com.itqa.pages.SalesPage;
+import com.itqa.pages.SellPlantPage;
+import com.itqa.utils.BrowserManager;
+import com.itqa.utils.SalesTestData;
+import io.cucumber.java.en.*;
+import java.time.LocalDate;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class SalesUiSteps {
+    private final BrowserManager session;
+    private final SalesTestData data;
+
+    public SalesUiSteps(BrowserManager session, SalesTestData data) {
+        this.session = session;
+        this.data = data;
+    }
+
+    private SalesPage sales() { return new SalesPage(session.page()); }
+
+    private SalesPage.Row row(String label) {
+        long id = SalesTestData.id(data.recorded(label));
+        return sales().rows().stream().filter(row -> row.id() == id).findFirst()
+                .orElseThrow(() -> new AssertionError("The sale of " + label + " is not displayed"));
+    }
+
+    @When("I open the sales list")
+    public void openSales() { sales().open(); }
+
+    @Then("the sales table has the columns")
+    public void verifyColumns(List<String> expected) { assertEquals(expected, sales().headings()); }
+
+    @Then("the sales are shown newest first")
+    public void verifyNewestFirst() {
+        List<java.time.Instant> dates = sales().rows().stream()
+                .map(row -> java.time.Instant.parse(row.soldAtUtc())).toList();
+        assertEquals(dates.stream().sorted(Comparator.reverseOrder()).toList(), dates);
+    }
+
+    @When("I search the sales list for this scenario's plants")
+    public void searchScenarioPlants() { sales().searchFor(data.suffix()); }
+
+    @Then("the sale of {string} is listed before the sale of {string}")
+    public void verifyRowOrder(String first, String second) {
+        List<Long> ids = sales().rows().stream().map(SalesPage.Row::id).toList();
+        assertEquals(List.of(SalesTestData.id(data.recorded(first)), SalesTestData.id(data.recorded(second))), ids);
+    }
+
+    @Then("the sale of {string} shows quantity {string}, total {string} and the admin as customer")
+    public void verifyAdminRow(String label, String quantity, String total) {
+        verifyRow(label, quantity, total, "Admin");
+    }
+
+    @Then("the sale of {string} shows quantity {string}, total {string} and the client as customer")
+    public void verifyClientRow(String label, String quantity, String total) {
+        verifyRow(label, quantity, total, data.clientUsername());
+    }
+
+    private void verifyRow(String label, String quantity, String total, String customer) {
+        SalesPage.Row row = row(label);
+        assertEquals(data.plant(label).name(), row.plant());
+        assertEquals(quantity, row.quantity());
+        assertEquals(total, row.total());
+        assertEquals(customer, row.customer());
+        assertEquals(SalesTestData.storeDateTime(row.soldAtUtc()), row.soldDate());
+    }
+}
