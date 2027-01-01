@@ -16,7 +16,6 @@ public class PlantDetailsUiSteps {
     private final BrowserManager session;
     private PlantDetailsPage detailsPage;
     private PlantCatalogPage catalogPage;
-    private ClientLoginPage loginPage;
     private String loggedInUsername;
 
     public PlantDetailsUiSteps(BrowserManager session) {
@@ -31,8 +30,9 @@ public class PlantDetailsUiSteps {
         assertNotNull(password, "Missing client.password / CLIENT_PASSWORD");
 
         loggedInUsername = username;
-        loginPage = new ClientLoginPage(session.page());
-        loginPage.login(username, password);
+        ClientLoginPage loginPage = new ClientLoginPage(session.page());
+        loginPage.open();
+        loginPage.loginAndWaitForCatalog(username, password);
     }
 
     @When("I open the plant details from the catalog for {string}")
@@ -87,9 +87,8 @@ public class PlantDetailsUiSteps {
 
     @Then("the client header should show the logged-in username")
     public void verifyClientLoggedInHeader() {
-        ClientLoginPage header = loginPage != null ? loginPage : new ClientLoginPage(session.page());
-        assertTrue(header.isLoggedInHeaderVisible(), "Expected client header username to be visible");
-        assertEquals(loggedInUsername, header.getLoggedInUsername());
+        assertTrue(details().isLoggedInHeaderVisible(), "Expected client header username to be visible");
+        assertEquals(loggedInUsername, details().getLoggedInUsername());
     }
 
     @Then("the details page plant name should be {string}")

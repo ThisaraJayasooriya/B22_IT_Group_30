@@ -34,7 +34,8 @@ public class PurchaseIsolationUiSteps {
         activeClient = isolationData.client(clientAlias);
 
         ClientLoginPage loginPage = new ClientLoginPage(session.page());
-        loginPage.login(activeClient.username(), activeClient.password());
+        loginPage.open();
+        loginPage.loginAndWaitForCatalog(activeClient.username(), activeClient.password());
     }
 
     @When("I open the My Purchases page")

@@ -16,6 +16,7 @@ public class PlantDetailsPage {
     private final Locator backToCatalog;
     private final Locator plantNotFound;
     private final Locator notFoundMessage;
+    private final Locator headerUsername;
 
     public PlantDetailsPage(Page page) {
         this.page = page;
@@ -28,6 +29,7 @@ public class PlantDetailsPage {
         this.backToCatalog = page.getByTestId("back-to-catalog");
         this.plantNotFound = page.getByTestId("plant-not-found");
         this.notFoundMessage = page.getByTestId("not-found-message");
+        this.headerUsername = page.getByTestId("header-username");
     }
 
     public void openPlantDetails(long plantId) {
@@ -88,5 +90,15 @@ public class PlantDetailsPage {
 
     public String getCurrentUrl() {
         return page.url();
+    }
+
+    public boolean isLoggedInHeaderVisible() {
+        headerUsername.waitFor();
+        return headerUsername.isVisible();
+    }
+
+    public String getLoggedInUsername() {
+        headerUsername.waitFor();
+        return headerUsername.innerText().trim();
     }
 }

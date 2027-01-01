@@ -20,10 +20,6 @@ public final class BrowserManager implements AutoCloseable {
         };
         var options = new BrowserType.LaunchOptions()
                 .setHeadless(Boolean.parseBoolean(Config.get("headless")));
-        String slowMo = System.getProperty("slowMo");
-        if (slowMo != null && !slowMo.isBlank()) {
-            options.setSlowMo(Double.parseDouble(slowMo));
-        }
         String path = System.getProperty("browser.path");
         if (path != null) options.setExecutablePath(Path.of(path));
         browser = type.launch(options);
