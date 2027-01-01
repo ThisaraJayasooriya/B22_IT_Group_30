@@ -66,4 +66,19 @@ public class PurchasesApiSteps {
         assertEquals(200, response.statusCode(), response.asString());
         assertEquals(0, new BigDecimal(price).compareTo(new BigDecimal(response.jsonPath().getString("data.price"))));
     }
+
+    @When("the admin deletes the client sale of {string}")
+    public void deleteClientSale(String label) {
+        List<Map<String, Object>> sales = data.salesOf(label);
+        assertEquals(1, sales.size());
+        assertEquals("CLIENT", sales.get(0).get("customerType"));
+        data.lastResponse(data.sales().delete(SalesTestData.id(sales.get(0))));
+    }
+
+    @Then("the client history no longer lists {string}")
+    public void verifyPurchaseRemoved(String label) {
+        String name = data.plant(label).name();
+        assertTrue(verifiedRows(data.purchases().list(FIRST_PAGE)).stream()
+                .noneMatch(row -> name.equals(row.get("plantName"))));
+    }
 }
