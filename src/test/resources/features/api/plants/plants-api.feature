@@ -120,3 +120,26 @@ Feature: Admin Plant Management API
       | 10000.01 | Price cannot exceed 10000.00            |
       | 12.345   | Price can have at most 2 decimal places |
       | "abc"    | Price must be a number                  |
+
+  @PL-API-009
+  Scenario Outline: Validate the plant quantity rules - <quantity>
+    When I submit an admin plant via API named "QA Qty Check" in "Succulent" with price 15.00 and quantity <quantity>
+    Then the admin plant API should respond 400 with message "Validation failed"
+    And the admin plant API errors should be exactly:
+      | quantity | <message> |
+    And the submitted admin plant should not be saved
+
+    Examples:
+      | quantity | message                         |
+      | -1       | Quantity cannot be negative     |
+      | 7.5      | Quantity must be a whole number |
+
+  @PL-API-009 @regression @BUG-PL-001
+  Scenario: Report one message for each of several invalid fields, including a zero price
+    When I submit an admin plant via API with the exact name "AB", price 0 and quantity -1
+    Then the admin plant API should respond 400 with message "Validation failed"
+    And the admin plant API errors should be exactly:
+      | name     | Plant name must be between 3 and 25 characters |
+      | price    | Price must be greater than 0                   |
+      | quantity | Quantity cannot be negative                    |
+    And the submitted admin plant should not be saved

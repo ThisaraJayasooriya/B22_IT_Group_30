@@ -227,4 +227,9 @@ public class PlantApiSteps {
         data.requireAbsent(name);
         submit(name, data.categoryId("Succulent"), price, quantity);
     }
+
+    @When("I submit an admin plant via API with the exact name {string}, price {word} and quantity {word}")
+    public void submitSeveralInvalidFields(String name, String price, String quantity) {
+        submitExactName(name, price, quantity);
+    }
 }
