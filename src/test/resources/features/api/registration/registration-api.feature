@@ -21,3 +21,10 @@ Feature: Client Registration API (Member 6)
     Then the API response status should be 400
     And the API response success should be false and message should be "Validation failed"
     And the API validation error for field "email" should be "Please enter a valid email address"
+
+  @API-M6-004
+  Scenario: Verify registration with username shorter than minimum length
+    When I send a registration API request with fullName "QA Test Client", email "shortuser<unique>@example.com", username "abc", password "TestPass@123", confirmPassword "TestPass@123"
+    Then the API response status should be 400
+    And the API response success should be false and message should be "Validation failed"
+    And the API validation error for field "username" should be "Username must be between 4 and 20 characters"
