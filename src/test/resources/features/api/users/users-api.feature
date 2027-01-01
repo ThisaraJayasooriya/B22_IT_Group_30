@@ -65,3 +65,13 @@ Feature: Admin User Management API
     Then the user management API status should be 409
     And the user management API response should indicate success false
     And the user management API message should be "User is already inactive"
+
+  @M4-API-13
+  Scenario: Admin activates an Inactive client
+    Given I am authenticated for user management as an admin
+    And an inactive client account is selected for user management
+    When I activate the selected client user via API
+    Then the user management API status should be 200
+    And the user management API response should indicate success true
+    And the user management API message should be "User activated successfully."
+    And the selected client should have status "ACTIVE" in the user list
