@@ -232,6 +232,17 @@ public class CategoryUiSteps {
         }
     }
 
+    @When("I click Reset on the Categories page")
+    public void clickResetOnCategoriesPage() {
+        categories().clickReset();
+    }
+
+    @Then("the Categories search input field should be empty")
+    public void verifySearchInputEmpty() {
+        assertEquals("", categories().searchInputValue(),
+                "Expected Reset button to clear search input field, but value remained: " + categories().searchInputValue());
+    }
+
     @When("I navigate to the Edit Category page for non-existent ID {long}")
     public void openEditNonExistentId(long id) {
         form().openEditNonExistent(id);

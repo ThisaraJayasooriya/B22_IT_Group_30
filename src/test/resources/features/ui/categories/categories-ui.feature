@@ -94,3 +94,10 @@ Feature: Admin Categories UI
     Then sub-categories should appear before main categories in the sorted list
     When I filter the Categories list by the created main category
     Then only sub-categories of the created main category should be displayed
+
+  @regression @TC-M1-UI-17 @BUG-002
+  Scenario: Verify Category List "Reset" button clears the search input field
+    Given I am logged in as an admin
+    When I search for "zzznomatch" on the Categories page
+    And I click Reset on the Categories page
+    Then the Categories search input field should be empty
