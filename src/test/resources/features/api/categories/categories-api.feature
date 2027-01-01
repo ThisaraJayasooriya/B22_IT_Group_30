@@ -60,3 +60,12 @@ Feature: Admin Categories API
     Then the category API response status should be 400
     And the category API response should indicate failure with message "Validation failed"
     And the category API field error for "parentId" should be "Parent category must be a main category"
+
+  @TC-M1-API-08
+  Scenario: Prevent setting a category as its own parent on update
+    Given I am authenticated as an admin via API
+    And an existing main category with unique prefix "Ind"
+    When I update the main category via API setting its parentId to its own ID
+    Then the category API response status should be 400
+    And the category API response should indicate failure with message "Validation failed"
+    And the category API field error for "parentId" should be "A category cannot be its own parent"

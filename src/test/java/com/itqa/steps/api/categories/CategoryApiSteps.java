@@ -62,6 +62,11 @@ public class CategoryApiSteps {
         }
     }
 
+    @When("I update the main category via API setting its parentId to its own ID")
+    public void updateMainCategoryOwnParent() {
+        response = data.categoryApi().update(mainCategoryId, mainCategoryName, mainCategoryId);
+    }
+
     @When("I submit a lowercase duplicate of the existing main category via API")
     public void submitLowercaseDuplicateMainCategory() {
         response = data.categoryApi().create(mainCategoryName.toLowerCase(), null);
