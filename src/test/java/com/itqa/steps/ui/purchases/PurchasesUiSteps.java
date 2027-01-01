@@ -81,4 +81,11 @@ public class PurchasesUiSteps {
         row(kept);
         assertTrue(purchases().rows().stream().noneMatch(row -> row.plant().equals(data.plant(removed).name())));
     }
+
+    @Then("the purchase date of {string} is shown in Sri Lanka time")
+    public void verifyPurchaseDate(String label) {
+        String purchasedAt = String.valueOf(data.recorded(label).get("purchaseDate"));
+        assertEquals(SalesTestData.storeDateTime(purchasedAt), row(label).purchaseDate(),
+                "Purchase date for UTC instant " + purchasedAt);
+    }
 }

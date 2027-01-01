@@ -64,3 +64,12 @@ Feature: My Purchases page
     When I open My Purchases
     Then My Purchases lists "Aloe Vera" but not "Money Plant"
     And the remaining stock of "Money Plant" is 3
+
+  # Additional regression case: isolates BUG-M3-002 from the other checks in M03-UI-012.
+  @regression @M03-UI-017 @BUG-M3-002
+  Scenario: Show the purchase date in Sri Lanka time
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 20
+    And the client has purchased 1 of "Snake Plant"
+    And I am logged in as a client
+    When I open My Purchases
+    Then the purchase date of "Snake Plant" is shown in Sri Lanka time
