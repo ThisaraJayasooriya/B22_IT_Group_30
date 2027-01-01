@@ -77,6 +77,24 @@ public class CategoryUiSteps {
         assertTrue(parents.contains(secondParentName), "Expected parent '" + secondParentName + "' in " + parents);
     }
 
+    @When("I create a boundary category of length {int} via Admin UI using sample {string}")
+    public void createBoundaryCategory(int length, String sample) {
+        String candidate = sample;
+        if (data.findCategoryIdByExactName(candidate) != null) {
+            String digits = String.valueOf(Math.abs(System.nanoTime() % 1000000));
+            String base = "B" + digits + "abcdefghij";
+            candidate = base.substring(0, length);
+        }
+        assertEquals(length, candidate.length());
+        createdName = candidate;
+        form().openAdd();
+        form().fillName(createdName);
+        form().clearParent();
+        form().clickSave();
+        categories().waitUntilLoaded();
+        data.trackCategory(data.findCategoryIdByExactName(createdName));
+    }
+
     @When("I submit the Add Category form with name {string}")
     public void submitAddCategoryWithRawName(String rawName) {
         form().openAdd();

@@ -21,3 +21,14 @@ Feature: Admin Categories UI
     Given I am logged in as an admin
     When I submit the Add Category form with name "   "
     Then the category name validation error should be "Category name is required"
+
+  @TC-M1-UI-04
+  Scenario Outline: Accept exact boundary lengths (3 and 10 characters) on Add Category
+    Given I am logged in as an admin
+    When I create a boundary category of length <length> via Admin UI using sample "<sample>"
+    Then I should be redirected to the categories list with success alert "Category created successfully"
+
+    Examples:
+      | length | sample     |
+      | 3      | Zen        |
+      | 10     | Succulents |
