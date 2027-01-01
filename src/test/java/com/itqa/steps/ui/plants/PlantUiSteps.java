@@ -170,4 +170,44 @@ public class PlantUiSteps {
                     "Quantity and Low badge of " + expected.get(0));
         }));
     }
+
+    @When("I click Add Plant on the Admin plant list")
+    public void clickAddPlant() {
+        list().clickAddPlant();
+        form().waitUntilLoaded();
+    }
+
+    @Then("the plant form should show Plant Name, Category, Price and Quantity")
+    public void verifyFormFields() {
+        assertTrue(form().allFieldsShown());
+    }
+
+    @Then("the plant form should offer only sub-categories, including {string} but not {string}")
+    public void verifyCategoryOptions(String included, String excluded) {
+        List<String> options = form().categoryOptions();
+        assertEquals(data.subCategoryNames().stream().sorted().toList(), options.stream().sorted().toList());
+        assertTrue(options.containsAll(List.of(included.split(", "))), "Offered: " + options);
+        for (String main : excluded.split(", ")) assertFalse(options.contains(main), main + " is a main category");
+    }
+
+    @When("I fill the plant form with {string}, {string}, {string} and {string}")
+    public void fillForm(String name, String category, String price, String quantity) {
+        form().fill(data.unique(name), category, price, quantity);
+    }
+
+    @When("I cancel the plant form")
+    public void cancelForm() {
+        form().cancel();
+        list().waitUntilLoaded();
+    }
+
+    @When("I open the Edit Plant page for unknown ID {long}")
+    public void openUnknownPlant(long id) {
+        form().openUnknown(id);
+    }
+
+    @Then("the plant form page should display {string}")
+    public void verifyNotFound(String message) {
+        assertEquals(message, form().notFoundMessage());
+    }
 }

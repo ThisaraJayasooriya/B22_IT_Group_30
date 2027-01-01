@@ -118,3 +118,18 @@ Feature: Admin Plant Management pages
       | M2-Rose_Red    | 12 | hidden |
       | M2-Basil Sweet | 25 | hidden |
       | M2-Aloe Gel    | 40 | hidden |
+
+  @PL-UI-007
+  Scenario: Check the plant form controls, category dropdown and unknown ID
+    Given admin plant ID 999999 does not exist
+    When I open the Admin plant list
+    And I click Add Plant on the Admin plant list
+    Then I should be on "/admin/plants/add"
+    And the plant form should show Plant Name, Category, Price and Quantity
+    And the plant form should offer only sub-categories, including "Ferns, Succulent, Flowering, Herbs" but not "Indoor, Outdoor"
+    When I fill the plant form with "QA Cancelled", "Herbs", "10" and "1"
+    And I cancel the plant form
+    Then I should be on "/admin/plants"
+    And no admin plant named "QA Cancelled" should exist
+    When I open the Edit Plant page for unknown ID 999999
+    Then the plant form page should display "Plant not found"
