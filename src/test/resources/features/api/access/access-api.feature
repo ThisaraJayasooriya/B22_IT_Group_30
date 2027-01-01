@@ -27,3 +27,11 @@ Feature: API Role-Based Access Control
     Then the access control API status should be 403
     And the access control API response should indicate success false with message "You do not have permission to access this resource"
     And the target client status should remain unchanged
+
+  @M4-API-15
+  Scenario: Old token of a deactivated client is invalidated
+    Given I am authenticated for user management as an admin
+    And I hold a pre-deactivation client token for the default client
+    When the admin deactivates that client and the old token requests client profile
+    Then the access control API status should be 401
+    And the access control API response should indicate success false with message "Your account is inactive. Please contact support."
