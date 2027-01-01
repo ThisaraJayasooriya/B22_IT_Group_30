@@ -60,3 +60,13 @@ Feature: Buy Plant UI (Member 6)
     And I am logged in as a client
     When I open the Buy Plant page for the fixture plant
     Then the Buy Plant page should display out-of-stock message "This plant is out of stock" with Confirm Purchase disabled
+
+  @UI-M6-015
+  Scenario: Cancel purchase and return to details
+    Given a plant fixture exists with price 15.75 and stock 8
+    And I am logged in as a client
+    When I open the Buy Plant page for the fixture plant
+    And I enter purchase quantity "3" on the Buy Plant page
+    And I click Cancel on the Buy Plant page
+    Then I should be redirected to the fixture Plant Details page
+    And the fixture plant stock and admin sales count should remain unchanged
