@@ -60,3 +60,12 @@ Feature: Admin User Management UI
     Then the visible usernames should be sorted "asc"
     When I click the "Username" column header to sort users
     Then the visible usernames should be sorted "desc"
+
+  @M4-UI-08
+  Scenario: Paginate more than 10 client accounts
+    Given at least 11 client accounts exist in the system
+    And I am logged in as an admin
+    When I open the Admin User Management page
+    Then user list page 1 should display 10 rows and pagination should be visible
+    When I navigate to user list page "2"
+    Then user list page 2 should display the remaining client rows
