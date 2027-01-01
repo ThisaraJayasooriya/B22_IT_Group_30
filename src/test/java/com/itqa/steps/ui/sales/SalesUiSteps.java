@@ -136,4 +136,12 @@ public class SalesUiSteps {
         assertEquals(count, ids.size());
         assertTrue(Collections.disjoint(firstPageIds, ids), "A sale appears on both pages");
     }
+
+    @When("I sort the sales list by {string}")
+    public void sortBy(String column) { sales().sortBy(column); }
+
+    @Then("the sale totals are listed as")
+    public void verifyTotals(List<String> expected) {
+        assertEquals(expected, sales().rows().stream().map(SalesPage.Row::total).toList());
+    }
 }

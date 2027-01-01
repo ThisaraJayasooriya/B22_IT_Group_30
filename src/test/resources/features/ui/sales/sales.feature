@@ -56,3 +56,23 @@ Feature: Admin sales pages
     Then the first sales page shows 10 rows
     When I go to sales page 2
     Then it shows 2 rows that were not on the first page
+
+  @M03-UI-005
+  Scenario: Sort sales by total price
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 20
+    And a sales test plant "Money Plant" priced "7.50" with stock 3
+    And the admin has sold 2 of "Snake Plant"
+    And the admin has sold 1 of "Money Plant"
+    And the admin has sold 4 of "Snake Plant"
+    When I open the sales list
+    And I search the sales list for this scenario's plants
+    And I sort the sales list by "Total price"
+    Then the sale totals are listed as
+      | 7.50  |
+      | 25.00 |
+      | 50.00 |
+    When I sort the sales list by "Total price"
+    Then the sale totals are listed as
+      | 50.00 |
+      | 25.00 |
+      | 7.50  |
