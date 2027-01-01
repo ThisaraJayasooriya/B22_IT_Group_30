@@ -142,3 +142,10 @@ Feature: Admin sales pages
     And I search the sales list for this scenario's plants
     Then the sale of "Jade Plant" is still listed
     And the remaining stock of "Jade Plant" is 8
+
+  # Additional regression case: BUG-M3-001 extends M03-UI-003 to leap days.
+  @regression @M03-UI-016 @BUG-M3-001
+  Scenario: Accept a leap day in the sold date filters
+    When I open the sales list
+    And I filter the sales list from "2024-02-29" to "2024-02-29"
+    Then the date filter is accepted and reports no sales found

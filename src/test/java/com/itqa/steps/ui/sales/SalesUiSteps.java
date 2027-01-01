@@ -235,4 +235,13 @@ public class SalesUiSteps {
 
     @Then("the sale of {string} is still listed")
     public void verifyStillListed(String label) { row(label); }
+
+    @When("I filter the sales list from {string} to {string}")
+    public void filterByDates(String from, String to) { sales().filterBySoldDate(from, to); }
+
+    @Then("the date filter is accepted and reports no sales found")
+    public void verifyNoSalesFound() {
+        assertFalse(sales().hasAlert(), "Unexpected alert: " + sales().alertText());
+        assertTrue(sales().showsNoSalesFound(), "Table shows: " + sales().tableText());
+    }
 }
