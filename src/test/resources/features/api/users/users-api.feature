@@ -75,3 +75,12 @@ Feature: Admin User Management API
     And the user management API response should indicate success true
     And the user management API message should be "User activated successfully."
     And the selected client should have status "ACTIVE" in the user list
+
+  @M4-API-14
+  Scenario: Admin account cannot be deactivated
+    Given I am authenticated for user management as an admin
+    When I try to deactivate the admin account via API
+    Then the user management API status should be 404
+    And the user management API response should indicate success false
+    And the user management API message should be "User not found"
+    And the admin account should still be able to authenticate
