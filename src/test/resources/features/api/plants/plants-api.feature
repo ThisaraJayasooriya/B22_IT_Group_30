@@ -101,3 +101,22 @@ Feature: Admin Plant Management API
       | case          | name                       | message                                        |
       | 2 characters  | AB                         | Plant name must be between 3 and 25 characters |
       | 26 characters | QA Maximum Length Plant 56 | Plant name must be between 3 and 25 characters |
+
+  @PL-API-008
+  Scenario Outline: Validate the plant price rules - <price>
+    When I submit an admin plant via API named "QA Price Check" in "Succulent" with price <price> and quantity 5
+    Then the admin plant API should respond 400 with message "Validation failed"
+    And the admin plant API errors should be exactly:
+      | price | <message> |
+    And the submitted admin plant should not be saved
+
+    @regression @BUG-PL-001
+    Examples: Zero
+      | price | message                      |
+      | 0     | Price must be greater than 0 |
+
+    Examples: Other invalid prices
+      | price    | message                                 |
+      | 10000.01 | Price cannot exceed 10000.00            |
+      | 12.345   | Price can have at most 2 decimal places |
+      | "abc"    | Price must be a number                  |
