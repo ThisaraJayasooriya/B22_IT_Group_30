@@ -3,8 +3,10 @@ package com.itqa.steps.ui.dashboard;
 import com.itqa.pages.DashboardPage;
 import com.itqa.utils.BrowserManager;
 import com.itqa.utils.M01TestDataSupport;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import static io.restassured.RestAssured.given;
@@ -14,6 +16,9 @@ public class DashboardUiSteps {
     private final BrowserManager session;
     private final M01TestDataSupport data;
     private DashboardPage dashboardPage;
+    private int baselineLowStock;
+    private int baselineSalesCount;
+    private BigDecimal baselineRevenue;
 
     public DashboardUiSteps(BrowserManager session, M01TestDataSupport data) {
         this.session = session;
@@ -25,6 +30,29 @@ public class DashboardUiSteps {
             dashboardPage = new DashboardPage(session.page());
         }
         return dashboardPage;
+    }
+
+    @Given("I record the baseline low-stock count on the Admin Dashboard")
+    public void recordBaselineLowStockUi() {
+        dashboard().open();
+        baselineLowStock = dashboard().lowStockCount();
+    }
+
+    @When("I create plants with stock quantities 0, 4, and 5 and reload the Admin Dashboard")
+    public void createStockBoundaryPlantsAndReload() {
+        Long mainId = data.createMainCategory(data.uniqueCategoryName("Lm"));
+        Long subId = data.createSubCategory(data.uniqueCategoryName("Ls"), mainId);
+        long tag = System.nanoTime() % 100000;
+        data.createPlant("Stock0_" + tag, subId, 10.00, 0);
+        data.createPlant("Stock4_" + tag, subId, 10.00, 4);
+        data.createPlant("Stock5_" + tag, subId, 10.00, 5);
+        dashboard().open();
+    }
+
+    @Then("the Dashboard low-stock count should increase by 2")
+    public void verifyLowStockIncreasedByTwo() {
+        assertEquals(baselineLowStock + 2, dashboard().lowStockCount(),
+                "Expected low-stock count (<5, including 0) to increase by 2");
     }
 
     @When("I view the Admin Dashboard after login")
