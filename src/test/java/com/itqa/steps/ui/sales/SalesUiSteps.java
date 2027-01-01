@@ -204,4 +204,26 @@ public class SalesUiSteps {
 
     @Then("no sale of {string} exists")
     public void verifyNoSale(String label) { assertTrue(data.salesOf(label).isEmpty()); }
+
+    @When("I choose to delete the sale of {string}")
+    public void chooseDelete(String label) { sales().requestDelete(SalesTestData.id(data.recorded(label))); }
+
+    @Then("a confirmation naming {string} is shown")
+    public void verifyConfirmation(String label) {
+        String text = sales().confirmationText();
+        assertTrue(text.startsWith("Are you sure") && text.contains(data.plant(label).name()), text);
+    }
+
+    @When("I confirm the sale deletion")
+    public void confirmDelete() { sales().confirmDelete(); }
+
+    @Then("the sales list shows the message {string}")
+    public void verifyMessage(String message) { assertEquals(message, sales().alertText()); }
+
+    @Then("the deleted sale of {string} has gone from the list")
+    public void verifyDeleted(String label) {
+        long id = SalesTestData.id(data.recorded(label));
+        assertTrue(sales().rows().stream().noneMatch(row -> row.id() == id));
+        assertTrue(data.salesOf(label).isEmpty());
+    }
 }

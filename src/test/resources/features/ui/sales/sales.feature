@@ -114,3 +114,17 @@ Feature: Admin sales pages
     Then the sell form stays open with the red quantity error "Only 4 items available in stock"
     And no sale of "Spider Plant" exists
     And the remaining stock of "Spider Plant" is 4
+
+  @M03-UI-010
+  Scenario: Confirm a sale deletion and restore the stock
+    Given a sales test plant "Rubber Plant" priced "18.00" with stock 5
+    And the admin has sold 1 of "Rubber Plant"
+    And the remaining stock of "Rubber Plant" is 4
+    When I open the sales list
+    And I search the sales list for this scenario's plants
+    And I choose to delete the sale of "Rubber Plant"
+    Then a confirmation naming "Rubber Plant" is shown
+    When I confirm the sale deletion
+    Then the sales list shows the message "Sale deleted successfully"
+    And the deleted sale of "Rubber Plant" has gone from the list
+    And the remaining stock of "Rubber Plant" is 5
