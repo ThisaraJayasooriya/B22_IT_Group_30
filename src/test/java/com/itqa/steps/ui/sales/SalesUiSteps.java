@@ -191,4 +191,17 @@ public class SalesUiSteps {
         assertEquals(total, rows.get(0).total());
         assertEquals("Admin", rows.get(0).customer());
     }
+
+    @Then("the sell form stays open with the red quantity error {string}")
+    public void verifyQuantityError(String message) {
+        assertEquals(message, sell().quantityErrorText());
+        assertEquals("/admin/sales/new", sell().path());
+        int[] rgb = Arrays.stream(sell().quantityErrorColour().replaceAll("[^0-9,]", "").split(","))
+                .limit(3).mapToInt(Integer::parseInt).toArray();
+        assertTrue(rgb[0] > 150 && rgb[0] > 2 * rgb[1] && rgb[0] > 2 * rgb[2],
+                "Error text is not red: " + Arrays.toString(rgb));
+    }
+
+    @Then("no sale of {string} exists")
+    public void verifyNoSale(String label) { assertTrue(data.salesOf(label).isEmpty()); }
 }

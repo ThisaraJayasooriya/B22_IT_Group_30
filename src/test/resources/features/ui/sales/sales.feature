@@ -96,3 +96,12 @@ Feature: Admin sales pages
     Then the sales list opens with the message "Sale completed successfully"
     And one admin sale of "Jade Plant" with quantity "3" and total "30.00" is listed
     And the remaining stock of "Jade Plant" is 7
+
+  @M03-UI-008
+  Scenario: Validate a missing quantity
+    Given a sales test plant "Jade Plant" priced "10.00" with stock 10
+    When I open the sell plant form
+    And I sell "" of "Jade Plant"
+    Then the sell form stays open with the red quantity error "Quantity is required"
+    And no sale of "Jade Plant" exists
+    And the remaining stock of "Jade Plant" is 10
