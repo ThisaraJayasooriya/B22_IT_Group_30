@@ -9,3 +9,16 @@ Feature: Buy Plant UI (Member 6)
     Then the Buy Plant page should show the fixture name, unit price "15.75", available stock "8", quantity "1" and total "15.75"
     When I enter purchase quantity "4" on the Buy Plant page
     Then the Buy Plant total price should display "63.00"
+
+  @regression @UI-M6-010 @BUG-M6-001
+  Scenario: Purchase exactly the available stock
+    Given a plant fixture exists with price 9.50 and stock 2
+    And I am logged in as a client
+    When I open the Buy Plant page for the fixture plant
+    And I enter purchase quantity "2" on the Buy Plant page
+    Then the Buy Plant total price should display "19.00"
+    When I confirm the purchase and wait for My Purchases
+    Then I should be on "/client/purchases"
+    And the My Purchases page should display the success alert "Purchase completed successfully."
+    And admin sales should include the new purchase for the client
+    And the fixture plant available stock via API should be 0
