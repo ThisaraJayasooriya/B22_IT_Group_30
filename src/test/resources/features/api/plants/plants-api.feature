@@ -166,3 +166,29 @@ Feature: Admin Plant Management API
     And the admin plant API errors should be exactly:
       | categoryId | Category must be a sub-category |
     And admin plant "M2-Mint" should be saved as "M2-Mint" in "Herbs" with price "95.50" and quantity 5
+
+  @PL-API-011
+  Scenario: Reject duplicate plant names regardless of case and surrounding spaces
+    Given the M2 seed plants exist
+    When I submit an admin plant via API named "m2-MINT" in "Herbs" with price 30.00 and quantity 5
+    Then the admin plant API should respond 409 with message "Validation failed"
+    And the admin plant API errors should be exactly:
+      | name | Plant name already exists |
+    When I submit an admin plant via API named " M2-Mint " in "Herbs" with price 30.00 and quantity 5
+    Then the admin plant API should respond 409 with message "Validation failed"
+    And the admin plant API errors should be exactly:
+      | name | Plant name already exists |
+    When I update admin plant "M2-Fern Sword" via API to name "M2-ALOE GEL", category "Ferns", price 640.00 and quantity 4
+    Then the admin plant API should respond 409 with message "Validation failed"
+    And the admin plant API errors should be exactly:
+      | name | Plant name already exists |
+    And admin plant "M2-Fern Sword" should be saved as "M2-Fern Sword" in "Ferns" with price "640.00" and quantity 4
+    And there should be exactly 8 M2 seed plants
+
+  @PL-API-011 @regression @BUG-PL-001
+  Scenario: Check name uniqueness only after the price rule passes
+    Given the M2 seed plants exist
+    When I submit an admin plant via API named "M2-Mint" in "Herbs" with price 0 and quantity 5
+    Then the admin plant API should respond 400 with message "Validation failed"
+    And the admin plant API errors should be exactly:
+      | price | Price must be greater than 0 |

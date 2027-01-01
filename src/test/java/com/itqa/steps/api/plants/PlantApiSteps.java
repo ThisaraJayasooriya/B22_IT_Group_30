@@ -249,4 +249,10 @@ public class PlantApiSteps {
     public void verifySavedPlant(String plant, String name, String category, String price, int quantity) {
         assertPlant(data.plants().getById(data.plantId(plant)), data.unique(name), category, price, quantity);
     }
+
+    @Then("there should be exactly {int} M2 seed plants")
+    public void verifySeedCount(int count) {
+        Response seeds = data.plants().list(Map.of("search", data.unique("M2-")));
+        assertEquals(count, json(seeds).getInt("data.totalElements"), seeds.asString());
+    }
 }
