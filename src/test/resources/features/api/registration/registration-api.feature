@@ -51,3 +51,10 @@ Feature: Client Registration API (Member 6)
     Then the API response status should be 409
     And the API response success should be false and message should be "Validation failed"
     And the API validation error for field "email" should be "Email is already registered"
+
+  @API-M6-008
+  Scenario: Verify registration with mismatched passwords
+    When I send a registration API request with fullName "QA Password Test", email "pwdtest<unique>@example.com", username "pwdtest<unique>", password "TestPass@123", confirmPassword "TestPass@124"
+    Then the API response status should be 400
+    And the API response success should be false and message should be "Validation failed"
+    And the API validation error for field "confirmPassword" should be "Passwords do not match"
