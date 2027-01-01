@@ -37,3 +37,13 @@ Feature: Buy Plant API (Member 6)
     And the API response success should be false and message should be "Validation failed"
     And the API validation error for field "quantity" should be "Quantity must be greater than 0"
     And the fixture plant stock and admin sales count should remain unchanged
+
+  @API-M6-013
+  Scenario: Reject fractional purchase quantity
+    Given I am authenticated as an active client for API requests
+    And a plant fixture exists with price 12.50 and stock 7
+    When I send a purchase API request for the fixture plant with fractional quantity 1.5
+    Then the API response status should be 400
+    And the API response success should be false and message should be "Validation failed"
+    And the API validation error for field "quantity" should be "Quantity must be a whole number"
+    And the fixture plant stock and admin sales count should remain unchanged
