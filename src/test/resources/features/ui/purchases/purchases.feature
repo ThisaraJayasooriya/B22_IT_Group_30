@@ -44,3 +44,23 @@ Feature: My Purchases page
     And I open My Purchases
     Then my purchase of "Jade Plant" shows quantity "2", unit price "10.00" and total "20.00"
     And the current catalog price of "Jade Plant" is "13.00"
+
+  # BUG-M6-001 is owned by Member 6: the purchase never reduces the stock, so the restored stock is too high.
+  @regression @M03-UI-015 @BUG-M6-001
+  Scenario: Remove a purchase after the admin deletes the sale
+    Given a sales test plant "Money Plant" priced "7.50" with stock 3
+    And a sales test plant "Aloe Vera" priced "8.50" with stock 15
+    And the client has purchased 1 of "Aloe Vera"
+    And the client has purchased 1 of "Money Plant"
+    And I am logged in as a client
+    And I am logged in as an admin
+    When I open My Purchases
+    Then my purchase of "Money Plant" shows quantity "1", unit price "7.50" and total "7.50"
+    When I open the sales list
+    And I search the sales list for this scenario's plants
+    And I choose to delete the sale of "Money Plant"
+    And I confirm the sale deletion
+    Then the sales list shows the message "Sale deleted successfully"
+    When I open My Purchases
+    Then My Purchases lists "Aloe Vera" but not "Money Plant"
+    And the remaining stock of "Money Plant" is 3

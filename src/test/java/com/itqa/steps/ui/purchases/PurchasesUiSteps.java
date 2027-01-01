@@ -75,4 +75,10 @@ public class PurchasesUiSteps {
         assertEquals(List.of(), purchases().rows(), "A client without purchases must see no rows");
         assertEquals(message, purchases().emptyText());
     }
+
+    @Then("My Purchases lists {string} but not {string}")
+    public void verifyRemaining(String kept, String removed) {
+        row(kept);
+        assertTrue(purchases().rows().stream().noneMatch(row -> row.plant().equals(data.plant(removed).name())));
+    }
 }
