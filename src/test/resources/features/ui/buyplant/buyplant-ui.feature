@@ -22,3 +22,13 @@ Feature: Buy Plant UI (Member 6)
     And the My Purchases page should display the success alert "Purchase completed successfully."
     And admin sales should include the new purchase for the client
     And the fixture plant available stock via API should be 0
+
+  @UI-M6-011
+  Scenario: Reject empty purchase quantity
+    Given a plant fixture exists with price 15.75 and stock 8
+    And I am logged in as a client
+    When I open the Buy Plant page for the fixture plant
+    And I clear the purchase quantity on the Buy Plant page
+    And I click Confirm Purchase on the Buy Plant page
+    Then I should remain on the Buy Plant page and see quantity validation error "Quantity is required"
+    And the fixture plant stock and admin sales count should remain unchanged
