@@ -49,3 +49,9 @@ Feature: Admin Categories UI
     When I edit the category name to the new name and click Save
     Then I should be redirected to the categories list with success alert "Category updated successfully"
     And the updated category name should appear in the list
+
+  @TC-M1-UI-07
+  Scenario: Display 'Category not found' for non-existent category ID in Edit URL
+    Given I am logged in as an admin
+    When I navigate to the Edit Category page for non-existent ID 9999
+    Then the Edit Category page should display "Category not found"

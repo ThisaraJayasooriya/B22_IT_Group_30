@@ -90,6 +90,16 @@ public class CategoryUiSteps {
                 "Expected updated name '" + updatedName + "' in list");
     }
 
+    @When("I navigate to the Edit Category page for non-existent ID {long}")
+    public void openEditNonExistentId(long id) {
+        form().openEditNonExistent(id);
+    }
+
+    @Then("the Edit Category page should display {string}")
+    public void verifyCategoryNotFoundText(String expectedText) {
+        assertEquals(expectedText, form().notFoundText());
+    }
+
     @When("I open the Edit Category page for the first main category")
     public void openEditForFirstMainCategory() {
         form().openEdit(firstParentId);
