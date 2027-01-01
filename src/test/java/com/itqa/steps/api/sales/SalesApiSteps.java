@@ -14,6 +14,7 @@ public class SalesApiSteps {
     private int salesBefore;
     private long deletedSaleId;
     private List<Map<String, Object>> rows;
+    private final List<Response> pages = new ArrayList<>();
 
     public SalesApiSteps(SalesTestData data) { this.data = data; }
 
@@ -149,5 +150,45 @@ public class SalesApiSteps {
                 .filter(sale -> type.equals(sale.get("customerType"))).toList());
         assertEquals(expected, ids(rows));
         assertEquals(expected.size(), data.lastResponse().jsonPath().getInt("data.totalElements"));
+    }
+
+    /** Quantities 1 to 6 are repeated, so several sales share the same total price. */
+    @Given("the admin has made {int} sales of {string} with repeated totals")
+    public void createManySales(int count, String label) {
+        for (int i = 0; i < count; i++) data.sellAsAdmin(label, i % 6 + 1);
+    }
+
+    @When("I request pages 1 and 2 of the {string} sales sorted by total price ascending")
+    public void requestSortedPages(String label) {
+        for (int page = 1; page <= 2; page++) {
+            pages.add(data.sales().list(Map.of("search", data.plant(label).name(), "size", 10,
+                    "sortBy", "totalPrice", "sortDir", "asc", "page", page)));
+        }
+    }
+
+    @Then("the pages hold {int} and {int} of {int} sales")
+    public void verifyPageSizes(int first, int second, int total) {
+        int[] sizes = {first, second};
+        for (int i = 0; i < 2; i++) {
+            Response response = pages.get(i);
+            assertEquals(200, response.statusCode(), response.asString());
+            assertTrue(response.jsonPath().getBoolean("success"));
+            assertEquals("Sales retrieved successfully", response.jsonPath().getString("message"));
+            assertEquals(total, response.jsonPath().getInt("data.totalElements"));
+            assertEquals(2, response.jsonPath().getInt("data.totalPages"));
+            assertEquals(sizes[i], response.jsonPath().getList("data.content").size());
+        }
+    }
+
+    @Then("the sales are ordered by total price and then ID without duplicates")
+    public void verifyOrder() {
+        List<Map<String, Object>> actual = new ArrayList<>();
+        pages.forEach(page -> actual.addAll(page.jsonPath().getList("data.content")));
+        List<Map<String, Object>> expected = new ArrayList<>(actual);
+        expected.sort(Comparator.comparing((Map<String, Object> sale) -> SalesTestData.amount(sale.get("totalPrice")))
+                .thenComparing(SalesTestData::id));
+        assertEquals(expected.stream().map(SalesTestData::id).toList(),
+                actual.stream().map(SalesTestData::id).toList());
+        assertEquals(actual.size(), ids(actual).size(), "Duplicate sale IDs across pages");
     }
 }

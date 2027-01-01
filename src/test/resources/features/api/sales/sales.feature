@@ -101,3 +101,11 @@ Feature: Admin sales API
     Then the sales API responds with status 200, success true and message "Sales retrieved successfully"
     And every returned sale has customer type "CLIENT" and the count matches the full list
     And the results include the sale of "Aloe Vera" but not the sale of "Snake Plant"
+
+  @M03-API-012
+  Scenario: Sort and paginate sales by total price
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 50
+    And the admin has made 12 sales of "Snake Plant" with repeated totals
+    When I request pages 1 and 2 of the "Snake Plant" sales sorted by total price ascending
+    Then the pages hold 10 and 2 of 12 sales
+    And the sales are ordered by total price and then ID without duplicates
