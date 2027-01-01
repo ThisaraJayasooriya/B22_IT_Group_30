@@ -232,4 +232,21 @@ public class PlantApiSteps {
     public void submitSeveralInvalidFields(String name, String price, String quantity) {
         submitExactName(name, price, quantity);
     }
+
+    /** The category is a main category name, a number or a quoted text value. */
+    @When("I submit an admin plant via API named {string} with category ID {word}, price {word} and quantity {word}")
+    public void submitPlantWithCategory(String name, String category, String price, String quantity) {
+        Object categoryId = Character.isLetter(category.charAt(0)) ? data.categoryId(category) : jsonValue(category);
+        submit(data.unique(name), categoryId, price, quantity);
+    }
+
+    @Given("the M2 seed plants exist")
+    public void seedPlantsExist() {
+        data.createSeedPlants();
+    }
+
+    @Then("admin plant {string} should be saved as {string} in {string} with price {string} and quantity {int}")
+    public void verifySavedPlant(String plant, String name, String category, String price, int quantity) {
+        assertPlant(data.plants().getById(data.plantId(plant)), data.unique(name), category, price, quantity);
+    }
 }

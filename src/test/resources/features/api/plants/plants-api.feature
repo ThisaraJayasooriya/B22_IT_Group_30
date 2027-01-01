@@ -143,3 +143,26 @@ Feature: Admin Plant Management API
       | price    | Price must be greater than 0                   |
       | quantity | Quantity cannot be negative                    |
     And the submitted admin plant should not be saved
+
+  @PL-API-010
+  Scenario Outline: Reject an invalid category when creating a plant - <category>
+    When I submit an admin plant via API named "QA Cat Check" with category ID <category>, price 20.00 and quantity 4
+    Then the admin plant API should respond 400 with message "Validation failed"
+    And the admin plant API errors should be exactly:
+      | categoryId | <message> |
+    And the submitted admin plant should not be saved
+
+    Examples:
+      | category | message                             |
+      | Indoor   | Category must be a sub-category     |
+      | 999999   | Category not found                  |
+      | "abc"    | Category must be a valid category ID |
+
+  @PL-API-010
+  Scenario: Reject a main category when updating a plant
+    Given the M2 seed plants exist
+    When I update admin plant "M2-Mint" via API to name "M2-Mint", category "Indoor", price 95.5 and quantity 5
+    Then the admin plant API should respond 400 with message "Validation failed"
+    And the admin plant API errors should be exactly:
+      | categoryId | Category must be a sub-category |
+    And admin plant "M2-Mint" should be saved as "M2-Mint" in "Herbs" with price "95.50" and quantity 5
