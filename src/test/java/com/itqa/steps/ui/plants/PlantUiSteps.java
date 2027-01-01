@@ -314,4 +314,14 @@ public class PlantUiSteps {
     public void verifyError(String message) {
         verifyAlert(message, false);
     }
+
+    /** A "{plant name}" in the path stands for the ID of that plant. */
+    @Then("the plant form should stay on {string} with {string} below {string}")
+    public void verifyStaysOnForm(String expectedPath, String message, String field) {
+        int start = expectedPath.indexOf('{');
+        String resolved = start < 0 ? expectedPath : expectedPath.substring(0, start)
+                + data.plantId(expectedPath.substring(start + 1, expectedPath.length() - 1));
+        assertEquals(resolved, path(), "The form must stay open");
+        assertEquals(message, form().error(field), "Message below " + field);
+    }
 }
