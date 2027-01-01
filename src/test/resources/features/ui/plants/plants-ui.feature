@@ -169,3 +169,26 @@ Feature: Admin Plant Management pages
     When I set the plant form quantity to "2" and clear the category
     Then saving the plant form should show "Category is required" below "Category"
     And no admin plant named "QA Qty UI" should exist
+
+  @PL-UI-011
+  Scenario: Reject a duplicate plant name on Add and Edit
+    Given the M2 seed plants exist
+    When I open the Add Plant page
+    And I fill the plant form with "M2-CACTUS MINI", "Succulent", "30" and "6"
+    Then saving the plant form should show "Plant name already exists" below "Plant Name"
+    When I open the Admin plant list
+    And I search the Admin plant list for "M2-"
+    And I click Edit for Admin plant "M2-Orchid"
+    And I change the plant form name to "m2-mint"
+    Then saving the plant form should show "Plant name already exists" below "Plant Name"
+    When I open the Admin plant list
+    And I search the Admin plant list for "M2-"
+    Then the Admin plant list should show in order:
+      | M2-Aloe Gel    |
+      | M2-Basil Sweet |
+      | M2-Cactus Mini |
+      | M2-Fern Sword  |
+      | M2-Mint        |
+      | M2-Orchid      |
+      | M2-Rose_Red    |
+      | M2-Roses Pink  |

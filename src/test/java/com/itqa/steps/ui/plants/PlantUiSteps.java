@@ -247,4 +247,15 @@ public class PlantUiSteps {
         form().enterQuantity(quantity);
         form().clearCategory();
     }
+
+    @When("I click Edit for Admin plant {string}")
+    public void clickEdit(String name) {
+        list().clickEdit(data.unique(name));
+        form().waitUntilLoaded();
+    }
+
+    @When("I change the plant form name to {string}")
+    public void changeName(String name) {
+        form().enterName(data.unique(name));
+    }
 }
