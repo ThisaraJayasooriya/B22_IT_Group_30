@@ -135,4 +135,19 @@ public class SalesApiSteps {
         assertTrue(ids(rows).contains(SalesTestData.id(data.recorded(included))));
         assertFalse(ids(rows).contains(SalesTestData.id(data.recorded(excluded))));
     }
+
+    @When("I filter the sales by customer type {string}")
+    public void filterByCustomerType(String type) {
+        data.lastResponse(data.sales().list(Map.of("customerType", type, "size", 100)));
+        rows = data.allSales(Map.of("customerType", type));
+    }
+
+    @Then("every returned sale has customer type {string} and the count matches the full list")
+    public void verifyCustomerType(String type) {
+        assertTrue(rows.stream().allMatch(sale -> type.equals(sale.get("customerType"))));
+        Set<Long> expected = ids(data.allSales(Map.of()).stream()
+                .filter(sale -> type.equals(sale.get("customerType"))).toList());
+        assertEquals(expected, ids(rows));
+        assertEquals(expected.size(), data.lastResponse().jsonPath().getInt("data.totalElements"));
+    }
 }

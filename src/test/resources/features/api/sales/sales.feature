@@ -90,3 +90,14 @@ Feature: Admin sales API
     Then the sales API responds with status 200, success true and message "Sales retrieved successfully"
     And all and only the sales matching "sNaKe" by plant or customer are returned
     And the results include the sale of "Snake Plant" but not the sale of "Aloe Vera"
+
+  @M03-API-011
+  Scenario: Filter sales by the client customer type
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 20
+    And a sales test plant "Aloe Vera" priced "8.50" with stock 15
+    And the admin has sold 1 of "Snake Plant"
+    And the client has purchased 1 of "Aloe Vera"
+    When I filter the sales by customer type "CLIENT"
+    Then the sales API responds with status 200, success true and message "Sales retrieved successfully"
+    And every returned sale has customer type "CLIENT" and the count matches the full list
+    And the results include the sale of "Aloe Vera" but not the sale of "Snake Plant"
