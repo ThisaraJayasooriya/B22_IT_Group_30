@@ -117,4 +117,15 @@ public class PlantApiSteps {
                 List.of(body.getString("data.name"), body.getString("data.categoryName"),
                         body.getString("data.price"), body.getInt("data.quantity")));
     }
+
+    @Given("an admin plant {string} exists in {string} with price {string} and quantity {int}")
+    public void plantExists(String name, String category, String price, int quantity) {
+        data.createPlant(name, category, price, quantity);
+    }
+
+    @When("I update admin plant {string} via API to name {string}, category {string}, price {word} and quantity {word}")
+    public void updatePlant(String plant, String name, String category, String price, String quantity) {
+        response = data.plants().update(data.plantId(plant),
+                plantBody(data.unique(name), data.categoryId(category), jsonValue(price), jsonValue(quantity)));
+    }
 }

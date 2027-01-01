@@ -23,3 +23,18 @@ Feature: Admin Plant Management API
       | minimum        | 3      | 0.01     | 0        | 0.01     | true  |
       | maximum        | 25     | 10000.00 | 500      | 10000.00 | false |
       | trailing zeros | 16     | 10.500   | 6        | 10.50    | false |
+
+  @PL-API-003
+  Scenario: Update a plant and change its category
+    Given an admin plant "QA Update Me" exists in "Ferns" with price "100.00" and quantity 10
+    When I update admin plant "QA Update Me" via API to name "QA Update Me", category "Herbs", price 275.5 and quantity 2
+    Then the admin plant API should respond 200 with message "Plant updated successfully"
+    And the returned admin plant should be:
+      | name         | category | parentCategory | price  | quantity | lowStock |
+      | QA Update Me | Herbs    | Outdoor        | 275.50 | 2        | true     |
+    When I update admin plant "QA Update Me" via API to name "QA UPDATE ME", category "Herbs", price 275.5 and quantity 2
+    Then the admin plant API should respond 200 with message "Plant updated successfully"
+    And the returned admin plant should be:
+      | name         | category | parentCategory | price  | quantity | lowStock |
+      | QA UPDATE ME | Herbs    | Outdoor        | 275.50 | 2        | true     |
+    And retrieving that admin plant by ID should return the same data
