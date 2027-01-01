@@ -210,4 +210,35 @@ public class PlantUiSteps {
     public void verifyNotFound(String message) {
         assertEquals(message, form().notFoundMessage());
     }
+
+    @When("I open the Add Plant page")
+    public void openAddPage() {
+        form().openAdd();
+    }
+
+    /** Values are quoted in the table so that blank and space-only values stay visible. */
+    @Then("saving the plant form with these {string} values should show:")
+    public void verifyInvalidValues(String field, DataTable table) {
+        for (Map<String, String> row : table.asMaps()) {
+            String value = row.get("value").substring(1, row.get("value").length() - 1);
+            if (field.equals("Plant Name")) data.requireAbsent(value);
+            switch (field) {
+                case "Plant Name" -> form().enterName(value);
+                case "Price" -> form().enterPrice(value);
+                case "Quantity" -> form().enterQuantity(value);
+                default -> throw new IllegalArgumentException(field);
+            }
+            verifyRejected(row.get("message"), field);
+            if (field.equals("Plant Name") && !value.isBlank()) assertFalse(data.wasSaved(value), value + " was saved");
+        }
+    }
+
+    @Then("saving the plant form should show {string} below {string}")
+    public void verifyRejected(String message, String field) {
+        String formPath = path();
+        form().save();
+        assertEquals(formPath, path(), "The form must stay open");
+        assertEquals(message, form().error(field), "Message below " + field);
+        assertTrue(form().errorIsRed(field), "The message must be red");
+    }
 }

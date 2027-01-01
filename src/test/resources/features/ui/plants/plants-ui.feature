@@ -133,3 +133,14 @@ Feature: Admin Plant Management pages
     And no admin plant named "QA Cancelled" should exist
     When I open the Edit Plant page for unknown ID 999999
     Then the plant form page should display "Plant not found"
+
+  @PL-UI-008
+  Scenario: Validate the plant name on the Add Plant page
+    When I open the Add Plant page
+    And I fill the plant form with "", "Herbs", "10" and "1"
+    Then saving the plant form with these "Plant Name" values should show:
+      | value                        | message                                        |
+      | ""                           | Plant name is required                         |
+      | "   "                        | Plant name is required                         |
+      | "AB"                         | Plant name must be between 3 and 25 characters |
+      | "ABCDEFGHIJKLMNOPQRSTUVWXYZ" | Plant name must be between 3 and 25 characters |
