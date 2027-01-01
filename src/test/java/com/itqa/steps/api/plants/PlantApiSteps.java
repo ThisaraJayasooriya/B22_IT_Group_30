@@ -341,4 +341,23 @@ public class PlantApiSteps {
     private static String pagingPlant(int number) {
         return "M2-Page %02d".formatted(number);
     }
+
+    @Then("paging through the controlled plants via API with size {word} should list every plant exactly once")
+    public void verifyEveryPlantListedOnce(String size) {
+        Map<String, Object> query = new HashMap<>(Map.of("search", data.unique("M2-Page")));
+        if (!size.equals("default")) query.put("size", size);
+        List<String> listed = new ArrayList<>();
+        int totalPages = 1;
+        for (int page = 1; page <= totalPages; page++) {
+            query.put("page", page);
+            response = data.plants().list(query);
+            verifyStatusAndMessage(200, "Plants retrieved successfully");
+            totalPages = json(response).getInt("data.totalPages");
+            listed.addAll(json(response).getList("data.content.name"));
+        }
+        int total = json(response).getInt("data.totalElements");
+        List<String> expected = IntStream.rangeClosed(1, 23).mapToObj(n -> data.unique(pagingPlant(n))).toList();
+        assertEquals(expected.size(), total, "totalElements");
+        assertEquals(expected, listed, "Plants reached by paging");
+    }
 }

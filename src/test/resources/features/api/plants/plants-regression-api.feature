@@ -23,3 +23,15 @@ Feature: Admin Plant Management API regression checks
     And the admin plant API errors should be exactly:
       | price | Price must be greater than 0 |
     And admin plant "M2-Mint" should be saved as "M2-Mint" in "Herbs" with price "95.50" and quantity 5
+
+  @BUG-PL-002
+  Scenario Outline: List every plant exactly once with page size <size>
+    Given 23 controlled paging plants exist
+    Then paging through the controlled plants via API with size <size> should list every plant exactly once
+
+    Examples:
+      | size    |
+      | 1       |
+      | 2       |
+      | 5       |
+      | default |
