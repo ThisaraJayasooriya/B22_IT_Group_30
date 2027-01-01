@@ -15,3 +15,9 @@ Feature: Admin Categories UI
     When I create a sub-category with the same name under the second parent via Admin UI
     Then I should be redirected to the categories list with success alert "Category created successfully"
     And both sub-categories with the same name should coexist under their respective parents
+
+  @TC-M1-UI-03
+  Scenario: Display required field error when submitting blank Category Name
+    Given I am logged in as an admin
+    When I submit the Add Category form with name "   "
+    Then the category name validation error should be "Category name is required"

@@ -77,6 +77,18 @@ public class CategoryUiSteps {
         assertTrue(parents.contains(secondParentName), "Expected parent '" + secondParentName + "' in " + parents);
     }
 
+    @When("I submit the Add Category form with name {string}")
+    public void submitAddCategoryWithRawName(String rawName) {
+        form().openAdd();
+        form().fillName(rawName);
+        form().clickSave();
+    }
+
+    @Then("the category name validation error should be {string}")
+    public void verifyCategoryNameValidationError(String expectedError) {
+        assertEquals(expectedError, form().nameErrorText());
+    }
+
     @When("I create a new main category via Admin UI with unique prefix {string}")
     public void createMainCategoryViaUi(String prefix) {
         createdName = data.uniqueCategoryName(prefix);
