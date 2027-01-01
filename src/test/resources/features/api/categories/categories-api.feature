@@ -25,3 +25,11 @@ Feature: Admin Categories API
     Then the category API response status should be 201
     And the category API response should indicate success with message "Category created successfully"
     And the created category data should have the submitted name and null parentId
+
+  @TC-M1-API-04
+  Scenario: Reject category name below minimum boundary (2 chars after trim)
+    Given I am authenticated as an admin via API
+    When I create a main category via API with exact raw name "  Ab  "
+    Then the category API response status should be 400
+    And the category API response should indicate failure with message "Validation failed"
+    And the category API field error for "name" should be "Category name must be between 3 and 10 characters"
