@@ -1,0 +1,25 @@
+@ui @m03 @purchases
+Feature: My Purchases page
+
+  # BUG-M5-002 is owned by Member 5; this original case also detects it.
+  @regression @M03-UI-012 @BUG-M5-002
+  Scenario: Display the client's own purchase details
+    Given a sales test plant "Snake Plant" priced "12.50" with stock 20
+    And a sales test plant "Aloe Vera" priced "8.50" with stock 15
+    And a sales test plant "Jade Plant" priced "10.00" with stock 10
+    And the client has purchased 2 of "Snake Plant"
+    And the client has purchased 1 of "Aloe Vera"
+    And a second client "qa_member3" has purchased 1 of "Jade Plant"
+    And I am logged in as a client
+    When I open My Purchases
+    Then the purchases table has the columns
+      | Plant         |
+      | Quantity      |
+      | Unit Price    |
+      | Total Price   |
+      | Purchase Date |
+    And my purchase of "Snake Plant" shows quantity "2", unit price "12.50" and total "25.00"
+    And my purchase of "Snake Plant" shows a purchase date
+    And my purchases are shown newest first
+    And my purchases offer no edit or cancel action
+    And the purchase of "Jade Plant" by the other client is not shown
