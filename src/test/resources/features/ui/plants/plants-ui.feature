@@ -18,3 +18,41 @@ Feature: Admin Plant Management pages
       | M2-Mint        | Herbs     | 95.50   | 5        |
       | M2-Orchid      | Flowering | 1500.00 | 0        |
       | M2-Cactus Mini | Succulent | 60.00   | 1        |
+
+  @PL-UI-002
+  Scenario: Sort the plant list by name, quantity and price
+    Given the M2 seed plants exist
+    When I open the Admin plant list
+    And I search the Admin plant list for "M2-"
+    Then the Admin plant list should show in order:
+      | M2-Aloe Gel    |
+      | M2-Basil Sweet |
+      | M2-Cactus Mini |
+      | M2-Fern Sword  |
+      | M2-Mint        |
+      | M2-Orchid      |
+      | M2-Rose_Red    |
+      | M2-Roses Pink  |
+    When I sort the Admin plant list by "Quantity" "ascending"
+    Then the Admin plant list "quantity" values should be "0, 1, 3, 4, 5, 12, 25, 40"
+    When I sort the Admin plant list by "Price" "descending"
+    Then the Admin plant list "price" values should be "1500.00, 640.00, 400.00, 400.00, 220.00, 120.00, 95.50, 60.00"
+    And the Admin plant list should show in order:
+      | M2-Orchid      |
+      | M2-Fern Sword  |
+      | M2-Rose_Red    |
+      | M2-Roses Pink  |
+      | M2-Aloe Gel    |
+      | M2-Basil Sweet |
+      | M2-Mint        |
+      | M2-Cactus Mini |
+    When I sort the Admin plant list by "Name" "descending"
+    Then the Admin plant list should show in order:
+      | M2-Roses Pink  |
+      | M2-Rose_Red    |
+      | M2-Orchid      |
+      | M2-Mint        |
+      | M2-Fern Sword  |
+      | M2-Cactus Mini |
+      | M2-Basil Sweet |
+      | M2-Aloe Gel    |

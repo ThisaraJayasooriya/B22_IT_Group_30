@@ -81,4 +81,21 @@ public class PlantUiSteps {
     private static String badge(PlantRow row) {
         return row.low() ? "shown" : "hidden";
     }
+
+    @When("I sort the Admin plant list by {string} {string}")
+    public void sort(String column, String direction) {
+        list().sortBy(column, direction);
+    }
+
+    @Then("the Admin plant list should show in order:")
+    public void verifyOrder(List<String> names) {
+        assertEquals(names.stream().map(data::unique).toList(), list().plantNames());
+    }
+
+    @Then("the Admin plant list {string} values should be {string}")
+    public void verifyColumn(String column, String values) {
+        List<String> shown = list().plants().stream()
+                .map(plant -> column.equals("price") ? amount(plant.price()) : plant.quantity()).toList();
+        assertEquals(List.of(values.split(", ")), shown);
+    }
 }
