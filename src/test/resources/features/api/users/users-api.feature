@@ -23,3 +23,10 @@ Feature: Admin User Management API
     When I filter client users by status "INACTIVE"
     Then the user management API status should be 200
     And every returned client should have status "INACTIVE"
+
+  @M4-API-07
+  Scenario: Sort users by username ascending
+    Given I am authenticated for user management as an admin
+    When I list client users sorted by "username" in direction "asc"
+    Then the user management API status should be 200
+    And the returned clients should be ordered by username ascending
