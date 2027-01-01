@@ -97,3 +97,14 @@ Feature: Admin User Management UI
       | Cancel        |
       | Close         |
       | Escape        |
+
+  @M4-UI-11
+  Scenario: Activate a client without a confirmation prompt
+    Given the default client is inactive for UI activation testing
+    And I am logged in as an admin
+    When I open the Admin User Management page
+    And I search the user management table for "user"
+    And I click Activate for the default client
+    Then no confirmation dialog should appear during activation
+    And the user management alert should be "User activated successfully."
+    And the default client row should show status "Active" with a "Deactivate" button
