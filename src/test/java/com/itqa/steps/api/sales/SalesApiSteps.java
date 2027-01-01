@@ -64,4 +64,9 @@ public class SalesApiSteps {
 
     @Then("the number of sales is unchanged")
     public void verifyNoNewSale() { assertEquals(salesBefore, data.totalSales()); }
+
+    @When("I submit an admin sale with the fractional quantity {double} of {string}")
+    public void submitFractionalSale(double quantity, String label) {
+        submit(Map.of("plantId", data.plant(label).id(), "quantity", quantity));
+    }
 }
