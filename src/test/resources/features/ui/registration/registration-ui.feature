@@ -31,3 +31,9 @@ Feature: Client Registration UI (Member 6)
     Given I open the client registration page as a guest
     When I submit the registration form with fullName "Green Garden Client", email "m6ui05<unique>@example.com", username "m6ui05<unique>", password "Abc1234", confirmPassword "Abc1234"
     Then I should remain on the registration page and see error "Password must be between 8 and 20 characters" for field "password"
+
+  @UI-M6-006
+  Scenario: Reject password without uppercase letter
+    Given I open the client registration page as a guest
+    When I submit the registration form with fullName "Green Garden Client", email "m6ui06<unique>@example.com", username "m6ui06<unique>", password "garden123", confirmPassword "garden123"
+    Then I should remain on the registration page and see error "Password must contain at least one uppercase letter, one lowercase letter and one number" for field "password"
