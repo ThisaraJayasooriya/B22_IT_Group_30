@@ -167,6 +167,71 @@ public class CategoryUiSteps {
         assertEquals(expectedMessage, categories().emptyStateText());
     }
 
+    @Given("more than 10 categories exist including a main category with a sub-category")
+    public void moreThanTenCategoriesExist() {
+        firstParentName = data.uniqueCategoryName("In");
+        sharedSubName = data.uniqueCategoryName("Fn");
+        firstParentId = data.createMainCategory(firstParentName);
+        sharedSubId = data.createSubCategory(sharedSubName, firstParentId);
+        int total = data.categoryApi().list(Map.of("page", 1, "size", 1)).jsonPath().getInt("data.totalElements");
+        for (int i = total; i < 11; i++) {
+            data.createMainCategory(data.uniqueCategoryName("Pg"));
+        }
+    }
+
+    @When("I open the Categories list page")
+    public void openCategoriesListPage() {
+        categories().open();
+    }
+
+    @Then("the Categories table should display 10 rows sorted by ID ascending")
+    public void verifyDefaultPaginationAndIdSort() {
+        assertEquals(10, categories().dataRowCount());
+        List<Integer> ids = categories().visibleIds();
+        for (int i = 1; i < ids.size(); i++) {
+            assertTrue(ids.get(i - 1) <= ids.get(i), "Expected IDs sorted ascending: " + ids);
+        }
+    }
+
+    @When("I sort the Categories table by Parent ascending")
+    public void sortByParentAscending() {
+        categories().clickSortBy("parent");
+    }
+
+    @Then("main categories should appear first in the sorted list")
+    public void verifyMainCategoriesFirst() {
+        List<String> parents = categories().visibleParentCells();
+        assertFalse(parents.isEmpty());
+        assertEquals("—", parents.get(0), "Expected main category first when sorting Parent asc: " + parents);
+    }
+
+    @When("I sort the Categories table by Parent descending")
+    public void sortByParentDescending() {
+        categories().clickSortBy("parent");
+    }
+
+    @Then("sub-categories should appear before main categories in the sorted list")
+    public void verifySubCategoriesFirst() {
+        List<String> parents = categories().visibleParentCells();
+        assertFalse(parents.isEmpty());
+        assertNotEquals("—", parents.get(0), "Expected sub-category first when sorting Parent desc: " + parents);
+    }
+
+    @When("I filter the Categories list by the created main category")
+    public void filterByCreatedMainCategory() {
+        categories().selectParentFilterByLabel(firstParentName);
+    }
+
+    @Then("only sub-categories of the created main category should be displayed")
+    public void verifyFilteredByParent() {
+        assertTrue(categories().hasCategoryNamed(sharedSubName));
+        List<String> parents = categories().visibleParentCells();
+        assertFalse(parents.isEmpty());
+        for (String parent : parents) {
+            assertEquals(firstParentName, parent);
+        }
+    }
+
     @When("I navigate to the Edit Category page for non-existent ID {long}")
     public void openEditNonExistentId(long id) {
         form().openEditNonExistent(id);

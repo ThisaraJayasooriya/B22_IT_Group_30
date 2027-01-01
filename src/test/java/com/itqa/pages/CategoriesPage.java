@@ -73,7 +73,7 @@ public final class CategoriesPage {
 
     public void clickSortBy(String sortKey) {
         waitForCategoriesApi(() ->
-                page.locator("#categories-table thead th[data-sort='" + sortKey + "']").click());
+                page.locator("#categories-table thead th[data-sort='" + sortKey + "'] button").click());
     }
 
     private void waitForCategoriesApi(Runnable action) {

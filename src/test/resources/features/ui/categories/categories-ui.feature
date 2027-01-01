@@ -81,3 +81,16 @@ Feature: Admin Categories UI
     Then the matching category should appear in the filtered list
     When I search for "NonExistentXYZ" on the Categories page
     Then the Categories table should display empty state "No category found"
+
+  @TC-M1-UI-11
+  Scenario: Verify parent filtering, Parent column sorting order, and 10-row pagination
+    Given I am logged in as an admin
+    And more than 10 categories exist including a main category with a sub-category
+    When I open the Categories list page
+    Then the Categories table should display 10 rows sorted by ID ascending
+    When I sort the Categories table by Parent ascending
+    Then main categories should appear first in the sorted list
+    When I sort the Categories table by Parent descending
+    Then sub-categories should appear before main categories in the sorted list
+    When I filter the Categories list by the created main category
+    Then only sub-categories of the created main category should be displayed
