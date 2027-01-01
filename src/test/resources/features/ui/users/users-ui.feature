@@ -108,3 +108,9 @@ Feature: Admin User Management UI
     Then no confirmation dialog should appear during activation
     And the user management alert should be "User activated successfully."
     And the default client row should show status "Active" with a "Deactivate" button
+
+  @M4-UI-16 @regression @BUG-002
+  Scenario: Admin App header displays correct product name spelling
+    Given I am logged in as an admin
+    When I open the Admin User Management page
+    Then the Admin App top bar brand text should be "QA Training App · Admin"
