@@ -25,3 +25,9 @@ Feature: Client Registration UI (Member 6)
     Given I open the client registration page as a guest
     When I submit the registration form with fullName "Green Garden Client", email "m6ui04<unique>@example.com", username "m6-ui04", password "Green123A", confirmPassword "Green123A"
     Then I should remain on the registration page and see error "Username can only contain letters, numbers and underscores" for field "username"
+
+  @UI-M6-005
+  Scenario: Reject seven-character password
+    Given I open the client registration page as a guest
+    When I submit the registration form with fullName "Green Garden Client", email "m6ui05<unique>@example.com", username "m6ui05<unique>", password "Abc1234", confirmPassword "Abc1234"
+    Then I should remain on the registration page and see error "Password must be between 8 and 20 characters" for field "password"
