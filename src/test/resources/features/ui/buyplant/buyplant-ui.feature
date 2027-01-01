@@ -70,3 +70,11 @@ Feature: Buy Plant UI (Member 6)
     And I click Cancel on the Buy Plant page
     Then I should be redirected to the fixture Plant Details page
     And the fixture plant stock and admin sales count should remain unchanged
+
+  @regression @UI-M6-016 @BUG-M6-003
+  Scenario: Calculate correct total price when purchase quantity is 10
+    Given a plant fixture exists with price 12.50 and stock 12
+    And I am logged in as a client
+    When I open the Buy Plant page for the fixture plant
+    And I enter purchase quantity "10" on the Buy Plant page
+    Then the Buy Plant total price should display "125.00"
