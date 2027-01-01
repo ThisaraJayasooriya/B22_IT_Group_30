@@ -52,3 +52,12 @@ Feature: Admin sales API
     Then the sale is rejected with status 409 and error text "This plant is out of stock"
     And the number of sales is unchanged
     And the remaining stock of "Cactus" is 0
+
+  @M03-API-007
+  Scenario: Sell exactly the available stock
+    Given a sales test plant "Peace Lily" priced "15.00" with stock 1
+    When I submit an admin sale of 1 of "Peace Lily"
+    Then the sales API responds with status 201, success true and message "Sale completed successfully"
+    And the created sale of "Peace Lily" has quantity 1, unit price "15.00" and total "15.00" for the admin
+    And the remaining stock of "Peace Lily" is 0
+    And "Peace Lily" is not offered among the in-stock plants

@@ -80,4 +80,12 @@ public class SalesApiSteps {
         assertTrue(text.equals(quantityError) || text.equals(response.jsonPath().getString("message")),
                 "Expected '" + text + "' but got " + response.asString());
     }
+
+    @Then("{string} is not offered among the in-stock plants")
+    public void verifyNotInStock(String label) {
+        Response response = data.adminSupport().inStockPlants();
+        assertEquals(200, response.statusCode(), response.asString());
+        List<Number> ids = response.jsonPath().getList("data.id");
+        assertTrue(ids.stream().noneMatch(id -> id.longValue() == data.plant(label).id()));
+    }
 }
