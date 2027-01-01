@@ -44,3 +44,11 @@ Feature: Admin sales API
     Then the sale is rejected with status 400 and error text "Only 5 items available in stock"
     And the number of sales is unchanged
     And the remaining stock of "Rubber Plant" is 5
+
+  @M03-API-006
+  Scenario: Reject a sale of an out-of-stock plant
+    Given a sales test plant "Cactus" priced "5.00" with stock 0
+    When I submit an admin sale of 1 of "Cactus"
+    Then the sale is rejected with status 409 and error text "This plant is out of stock"
+    And the number of sales is unchanged
+    And the remaining stock of "Cactus" is 0
