@@ -53,3 +53,10 @@ Feature: Buy Plant UI (Member 6)
     And I click Confirm Purchase on the Buy Plant page
     Then I should remain on the Buy Plant page and see quantity validation error "Only 2 items available in stock"
     And the fixture plant available stock via API should be 2
+
+  @UI-M6-014
+  Scenario: Disable purchase for out-of-stock plant
+    Given a plant fixture exists with price 20.00 and stock 0
+    And I am logged in as a client
+    When I open the Buy Plant page for the fixture plant
+    Then the Buy Plant page should display out-of-stock message "This plant is out of stock" with Confirm Purchase disabled
