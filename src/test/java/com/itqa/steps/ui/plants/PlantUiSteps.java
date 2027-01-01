@@ -241,4 +241,10 @@ public class PlantUiSteps {
         assertEquals(message, form().error(field), "Message below " + field);
         assertTrue(form().errorIsRed(field), "The message must be red");
     }
+
+    @When("I set the plant form quantity to {string} and clear the category")
+    public void setQuantityAndClearCategory(String quantity) {
+        form().enterQuantity(quantity);
+        form().clearCategory();
+    }
 }

@@ -156,3 +156,16 @@ Feature: Admin Plant Management pages
       | "10001"  | Price cannot exceed 10000.00            |
       | "99.999" | Price can have at most 2 decimal places |
     And no admin plant named "QA Price UI" should exist
+
+  @PL-UI-010
+  Scenario: Validate quantity and category on the Add Plant page
+    When I open the Add Plant page
+    And I fill the plant form with "QA Qty UI", "Herbs", "20" and ""
+    Then saving the plant form with these "Quantity" values should show:
+      | value | message                         |
+      | ""    | Quantity is required            |
+      | "-5"  | Quantity cannot be negative     |
+      | "2.5" | Quantity must be a whole number |
+    When I set the plant form quantity to "2" and clear the category
+    Then saving the plant form should show "Category is required" below "Category"
+    And no admin plant named "QA Qty UI" should exist
