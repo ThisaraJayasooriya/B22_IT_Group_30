@@ -215,6 +215,8 @@ public final class UsersPage {
     }
 
     public boolean dismissConfirmationAndCheckDeactivateSent(String method) {
+        confirmDialog.locator(".modal-content").waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
+        page.waitForFunction("() => { const m = document.getElementById('confirm-dialog'); return m && m.classList.contains('show') && m.getAttribute('aria-modal') === 'true'; }");
         boolean[] deactivateSent = { false };
         var listener = (java.util.function.Consumer<com.microsoft.playwright.Request>) req -> {
             if ("PATCH".equals(req.method()) && req.url().contains("/deactivate")) {
@@ -226,13 +228,26 @@ public final class UsersPage {
             switch (method) {
                 case "Cancel" -> confirmCancelButton.click();
                 case "Close" -> confirmCloseButton.click();
-                case "Escape" -> page.keyboard().press("Escape");
+                case "Escape" -> {
+                    confirmTitle.click();
+                    page.keyboard().press("Escape");
+                }
                 default -> throw new IllegalArgumentException("Unsupported dismiss method: " + method);
             }
             confirmDialog.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
+            // Wait briefly for an unexpected PATCH /deactivate triggered inside hidden.bs.modal.
+            if (!deactivateSent[0]) {
+                try {
+                    page.waitForRequest(
+                            r -> "PATCH".equals(r.method()) && r.url().contains("/deactivate"),
+                            new Page.WaitForRequestOptions().setTimeout(1500),
+                            () -> {});
+                    deactivateSent[0] = true;
+                } catch (com.microsoft.playwright.TimeoutError expectedWhenNoBug) {
+                    // Expected behavior when dismissing the modal sends no deactivate request.
+                }
+            }
             page.waitForLoadState(LoadState.NETWORKIDLE);
-            // Allow any immediate in-flight async fetch triggered inside hidden.bs.modal to settle.
-            page.waitForFunction("() => document.querySelector('#users-body') !== null");
             waitForTableReady();
         } finally {
             page.offRequest(listener);

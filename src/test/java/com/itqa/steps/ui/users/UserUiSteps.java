@@ -250,8 +250,10 @@ public class UserUiSteps {
         assertEquals("ACTIVE", String.valueOf(refreshed.get("status")),
                 "BUG-001: Dismissing the Deactivate user dialog must leave client ACTIVE in database");
         usersPage().search(state.targetUsername());
-        assertEquals("Active", usersPage().statusBadgeText(state.targetUsername()));
-        assertEquals("Deactivate", usersPage().actionButtonText(state.targetUsername()));
+        assertEquals("Active", usersPage().statusBadgeText(state.targetUsername()),
+                "BUG-001: Dismissing the Deactivate user dialog must keep the Active badge");
+        assertEquals("Deactivate", usersPage().actionButtonText(state.targetUsername()),
+                "BUG-001: Dismissing the Deactivate user dialog must keep the Deactivate button");
     }
 
     @Then("no confirmation dialog should appear during activation")
