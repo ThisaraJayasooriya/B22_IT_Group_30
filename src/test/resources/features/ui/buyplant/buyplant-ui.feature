@@ -32,3 +32,13 @@ Feature: Buy Plant UI (Member 6)
     And I click Confirm Purchase on the Buy Plant page
     Then I should remain on the Buy Plant page and see quantity validation error "Quantity is required"
     And the fixture plant stock and admin sales count should remain unchanged
+
+  @UI-M6-012
+  Scenario: Reject decimal purchase quantity
+    Given a plant fixture exists with price 15.75 and stock 8
+    And I am logged in as a client
+    When I open the Buy Plant page for the fixture plant
+    And I enter purchase quantity "2.5" on the Buy Plant page
+    And I click Confirm Purchase on the Buy Plant page
+    Then I should remain on the Buy Plant page and see quantity validation error "Quantity must be a whole number"
+    And the fixture plant stock and admin sales count should remain unchanged
