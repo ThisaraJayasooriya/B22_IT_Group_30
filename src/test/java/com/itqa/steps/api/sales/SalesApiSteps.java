@@ -1,0 +1,55 @@
+package com.itqa.steps.api.sales;
+
+import com.itqa.utils.SalesTestData;
+import io.cucumber.java.en.*;
+import io.restassured.path.json.JsonPath;
+import io.restassured.response.Response;
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.stream.Collectors;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class SalesApiSteps {
+    private final SalesTestData data;
+    private int salesBefore;
+
+    public SalesApiSteps(SalesTestData data) { this.data = data; }
+
+    private void submit(Map<String, Object> body) {
+        salesBefore = data.totalSales();
+        data.lastResponse(data.sales().create(body));
+    }
+
+    @Then("the sales API responds with status {int}, success {word} and message {string}")
+    public void verifyEnvelope(int status, String success, String message) {
+        Response response = data.lastResponse();
+        assertEquals(status, response.statusCode(), response.asString());
+        assertEquals(Boolean.parseBoolean(success), response.jsonPath().getBoolean("success"));
+        assertEquals(message, response.jsonPath().getString("message"));
+    }
+
+    @When("I submit an admin sale of {int} of {string}")
+    public void submitSale(int quantity, String label) {
+        submit(Map.of("plantId", data.plant(label).id(), "quantity", quantity));
+    }
+
+    @Then("the created sale of {string} has quantity {int}, unit price {string} and total {string} for the admin")
+    public void verifyCreatedSale(String label, int quantity, String unitPrice, String total) {
+        JsonPath json = data.lastResponse().jsonPath();
+        assertTrue(json.getLong("data.id") > 0, "A sale ID must be returned");
+        assertEquals(data.plant(label).id(), json.getLong("data.plantId"));
+        assertEquals(quantity, json.getInt("data.quantity"));
+        assertEquals(0, new BigDecimal(unitPrice).compareTo(new BigDecimal(json.getString("data.unitPrice"))));
+        assertEquals(0, new BigDecimal(total).compareTo(new BigDecimal(json.getString("data.totalPrice"))));
+        assertEquals("Admin", json.getString("data.customer"));
+        assertEquals("ADMIN", json.getString("data.customerType"));
+    }
+
+    @Then("exactly one new sale of {string} is listed")
+    public void verifyOneNewSale(String label) {
+        assertEquals(salesBefore + 1, data.totalSales());
+        List<Map<String, Object>> sales = data.salesOf(label);
+        assertEquals(1, sales.size());
+        assertEquals(data.lastResponse().jsonPath().getLong("data.id"), SalesTestData.id(sales.get(0)));
+    }
+}
