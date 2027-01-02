@@ -1,0 +1,7 @@
+plant,quantity,status,label,color,canBuy
+Cactus,0,OUT_OF_STOCK,Out of Stock,red,false
+Basil,1,LOW_STOCK,Only 1 left,orange,true
+Aloe Vera,3,LOW_STOCK,Only 3 left,orange,true
+Jasmine,4,LOW_STOCK,Only 4 left,orange,true
+Rose,5,IN_STOCK,In Stock,green,true
+Boston Fern,10,IN_STOCK,In Stock,green,true
