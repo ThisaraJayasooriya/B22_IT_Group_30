@@ -5,6 +5,14 @@ Remove credentials, tokens and personal information from evidence.
 
 | Date | Owner | Test ID | Expected | Observed | Cause (app/test/data/environment/unknown) | Bug ID | Status or PR |
 |---|---|---|---|---|---|---|---|
+| 2027-01-01 | Anjalee | M03-API-016 | Leap days accepted in soldFrom and soldTo with HTTP 200 | HTTP 500 "Unexpected server error" for all 5 leap-day ranges | app | BUG-M3-001 | Open |
+| 2027-01-01 | Anjalee | M03-UI-016 | Filtering by 2024-02-29 shows "No sales found" | Red alert "Unexpected server error" | app | BUG-M3-001 | Open |
+| 2027-01-01 | Anjalee | M03-UI-017 | Purchase date in Sri Lanka time | Purchase date shown 5 hours 30 minutes early | app | BUG-M3-002 | Open |
+| 2027-01-01 | Anjalee | M03-API-013 | Client receives only own purchases | Another client's purchase is included | app | BUG-M5-002 | Open |
+| 2027-01-01 | Anjalee | M03-UI-012 | Client sees only own purchases | Another client's purchase is displayed | app | BUG-M5-002 | Open |
+| 2027-01-01 | Anjalee | M03-UI-013 | New client sees the empty purchase message | Another client's purchase is displayed | app | BUG-M5-002 | Open |
+| 2027-01-01 | Anjalee | M03-API-015 | Stock returns to 15 after the sale is deleted | Stock is 18 because the purchase never reduced it | app | BUG-M6-001 | Open |
+| 2027-01-01 | Anjalee | M03-UI-015 | Stock returns to 3 after the sale is deleted | Stock is 4 because the purchase never reduced it | app | BUG-M6-001 | Open |
 | 01/01/27 | 225115T (M02) | PL-API-008, PL-API-009, PL-API-011, plus POST, PUT, Add page and Edit page checks tagged `@BUG-PL-001` | A price of 0, 0.00 or "0" is rejected with "Price must be greater than 0" (SRS 6.4.2, 4.3 and 4.7) | The plant is saved with price 0.00. With several invalid fields the price error is missing. With a duplicate name the API answers 409 instead of 400 | app | BUG-PL-001 | Open (reproduced via `@BUG-PL-001`) |
 | 01/01/27 | 225115T (M02) | PL-API-014, PL-UI-005, plus page size checks tagged `@BUG-PL-002` | Paging lists every plant exactly once (SRS 6.4.1 and 4.8) | Page 2 and later start one record too late, so the first plant of page 2 is never listed. Seen with page sizes 1, 2, 3, 5 and 10 | app | BUG-PL-002 | Open (reproduced via `@BUG-PL-002`) |
 | 01/01/27 | 225115T (M02) | PL-UI-006, plus badge checks tagged `@BUG-PL-003` | The "Low" badge appears only when quantity is below 5 (SRS 6.4.1) | The badge is also shown at quantity 5, while the API returns lowStock=false | app | BUG-PL-003 | Open (reproduced via `@BUG-PL-003`) |
