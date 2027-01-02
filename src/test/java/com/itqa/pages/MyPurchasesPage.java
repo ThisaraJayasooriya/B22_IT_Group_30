@@ -7,10 +7,11 @@ import com.microsoft.playwright.Page;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MyPurchasesPage {
+public final class MyPurchasesPage {
 
     private final Page page;
     private final Locator pageTitle;
+    private final Locator pageAlert;
     private final Locator purchasesTable;
     private final Locator purchaseRows;
     private final Locator emptyMessage;
@@ -18,6 +19,7 @@ public class MyPurchasesPage {
     public MyPurchasesPage(Page page) {
         this.page = page;
         this.pageTitle = page.getByTestId("page-title");
+        this.pageAlert = page.getByTestId("page-alert");
         this.purchasesTable = page.getByTestId("purchases-table");
         this.purchaseRows = purchasesTable.locator("tbody tr[data-id]");
         this.emptyMessage = purchasesTable.getByTestId("purchases-empty");
@@ -27,6 +29,15 @@ public class MyPurchasesPage {
         page.navigate(Config.baseUrl() + "/client/purchases");
         pageTitle.waitFor();
         waitForTableLoaded();
+    }
+
+    public void waitForLoaded() {
+        pageTitle.waitFor();
+    }
+
+    public String alertMessage() {
+        pageAlert.waitFor();
+        return pageAlert.innerText().trim();
     }
 
     public void waitForTableLoaded() {
